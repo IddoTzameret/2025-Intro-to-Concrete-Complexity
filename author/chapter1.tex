@@ -48,7 +48,8 @@ Other approaches to the fundamental hardness questions are usually more intrinsi
 \label{intro} % Always give a unique label
 % use \chaptermark{}
 % to alter or adjust the chapter heading in the running head
- 
+% Leave room for the two circuits on the opening page.
+\vspace*{-54pt}
 
 \section{Basic Circuit Complexity}
 \label{sec:2}
@@ -59,36 +60,68 @@ Other approaches to the fundamental hardness questions are usually more intrinsi
 % to alter or adjust the section heading in the running head
 
 \begin{definition}[Boolean circuit]\label{def:boolean-circuit}
-Let $n \in \mathbb{N}$ and $x_1, \ldots, x_n$ be $n$ variables. A Boolean Circuit $C$ with $n$ inputs is a directed acyclic graph. It contains $n$ nodes with no incoming edges, called the \emph{input nodes} and a single node with no outgoing edges, called the \emph{output node}.
-All other nodes are \emph{internal nodes} or \emph{gates}, and
-are labelled by the logical gates $\lor, \land,\neg$ (i.e., logical OR, AND, NOT, resp.). The $\lor,\land$ nodes have fan-in (i.e., number of incoming nodes) 2, and $\neg$ has fan-in 1. The \emph{size of $C$}, denoted $|C|$, is the number of nodes in the underlying graph.
-$C$ is called a \emph{formula} if each node has at most one outgoing edge (i.e., the underlying graph is a tree),
+Let $n \in \mathbb{N}$ and $x_1, \ldots, x_n$ be $n$ variables. A Boolean Circuit $C$ with $n$ inputs is a directed acyclic graph. It contains $n$ nodes with no incoming edges, called the \emph{input nodes}, labelled $x_1,\ldots,x_n$, resp. We designate a single node with no outgoing edges as the \emph{output node}. This may be an input node.
+All nodes other than the input nodes are \emph{internal nodes} or \emph{gates}, and
+are labelled by the logical gates $\lor, \land,\neg$ (i.e., logical OR, AND, NOT, resp.). The $\lor,\land$ nodes have fan-in (i.e., number of incoming edges) 2, and $\neg$ has fan-in 1. We allow both inputs of a gate to come from the same node. The \emph{size of $C$}, denoted $|C|$, is the number of nodes in the underlying graph.
+In a \emph{formula} the underlying graph is a tree with all edges directed towards the output. Here we have a separate leaf for each occurrence of a variable, so that different leaves may be labelled by the same variable.
 \end{definition}
 
 
 
-
-\begin{figure}
-\sidecaption
-  \includegraphics[width=0.2\linewidth]{images/Example-circuit.png}
-    \caption{Example of a simple Boolean circuit.}
-    \label{fig:enter-label}
-\end{figure}
-
-%
+ 
+% The same two-input circuit is used again in the counting argument.
+% Parameters: prefix, left input, right input, lower gates, upper gate.
+\tikzset{
+  cc gate/.style={circle,draw,fill=black!5,line width=.55pt,
+    minimum size=15pt,inner sep=0pt,font=\normalsize},
+  cc wire/.style={->,>=stealth,line width=.56pt,shorten >=.45pt},
+  cc crossing/.style={cc wire,preaction={draw=white,-,line width=3pt,
+    shorten <=1.5pt,shorten >=1.5pt}},
+  cc variable/.style={inner sep=1.2pt,font=\normalsize}}
+\newcommand{\COnePair}[5]{%
+  \node[cc variable] (#1L) at (-1,0) {$#2$};
+  \node[cc variable] (#1R) at ( 1,0) {$#3$};
+  \node[cc gate] (#1NL) at (-1.25,1) {$\neg$};
+  \node[cc gate] (#1NR) at ( 1.25,1) {$\neg$};
+  \node[cc gate] (#1GL) at (-.82,2) {$#4$};
+  \node[cc gate] (#1GR) at ( .82,2) {$#4$};
+  \node[cc gate] (#1T)  at (0,3) {$#5$};
+  \draw[cc wire] (#1L) -- (#1NL);
+  \draw[cc wire] (#1R) -- (#1NR);
+  \draw[cc wire] (#1NL) -- (#1GL);
+  \draw[cc wire] (#1NR) -- (#1GR);
+  \draw[cc wire] (#1L) -- (#1GR);
+  \draw[cc crossing] (#1R) -- (#1GL);
+  \draw[cc wire] (#1GL) -- (#1T);
+  \draw[cc wire] (#1GR) -- (#1T);}
 
 \subparagraph{Comment}
-Fan-in $d>2$ 
-can be simulated by a tree of $d-1 $ nodes: 
-\begin{figure}[h]
-    \centering
-  \includegraphics[width=0.5\linewidth]{images/Example-tree-circuit.png}
-    \label{fig:enter-label}
+Fan-in $d>2$ of an $\land$-gate (or an $\lor$-gate) can be simulated by a tree of $d-1$ gates of fan-in 2.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=25pt,y=25pt]
+    \COnePair{a}{x_1}{x_2}{\land}{\lor}
+    \node at (0,-.85) {\small (a)};
+    \begin{scope}[shift={(7,0)},x=24pt]
+      \foreach \i in {1,...,8}
+        \node[cc variable] (x\i) at (\i-4.5,0) {$x_{\i}$};
+      \foreach \i/\j/\k/\u in {1/1/2/-3,2/3/4/-1,3/5/6/1,4/7/8/3}{
+        \node[cc gate] (g\i) at (\u,1) {$\land$};
+        \draw[cc wire] (x\j) -- (g\i);
+        \draw[cc wire] (x\k) -- (g\i);}
+      \foreach \i/\j/\k/\u in {5/1/2/-2,6/3/4/2,7/5/6/0}{
+        \node[cc gate] (g\i) at (\u,{ifthenelse(\i==7,3,2)}) {$\land$};
+        \draw[cc wire] (g\j) -- (g\i);
+        \draw[cc wire] (g\k) -- (g\i);}
+      \node at (0,-.85) {\small (b)};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{(a) Example of a simple Boolean circuit. (b) An $\land$-gate of fan-in 8 simulated by 7 gates of fan-in 2.}
+  \label{fig:circuit-and-tree}
 \end{figure}
- 
 
-
-\newpage 
+\clearpage
  
 
 % Define a question counter
@@ -107,17 +140,42 @@ can be simulated by a tree of $d-1 $ nodes:
  
 \begin{myquestion}{What is the function computed by the circuit below?}
 \label{quest:1}
-\begin{figure}
-    \centering
-    \includegraphics[width=0.75\linewidth]{images/parity-circuit-question.png}
-    \caption{Question}
-    \label{fig:enter-label}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=40pt,y=46pt,cc gate/.append style={minimum size=18pt}]
+    \begin{scope}[shift={(-1.85,0)}]
+      \COnePair{a}{x_1}{x_2}{\lor}{\land}
+    \end{scope}
+    \begin{scope}[shift={(1.85,0)}]
+      \COnePair{b}{x_3}{x_4}{\lor}{\land}
+    \end{scope}
+    \node[anchor=east] at ([xshift=-3pt]aT.west) {$A$};
+    \node[anchor=west] at ([xshift= 3pt]bT.east) {$B$};
+    \node[cc gate] (NL) at (-2.15,4) {$\neg$};
+    \node[cc gate] (NR) at ( 2.15,4) {$\neg$};
+    \node[cc gate] (GL) at (-1.12,5) {$\lor$};
+    \node[cc gate] (GR) at ( 1.12,5) {$\lor$};
+    \node[cc gate] (T)  at (0,6) {$\land$};
+    \node[cc gate] (out) at (0,7) {$\neg$};
+    \node[anchor=west,font=\small] at ([xshift=4pt]out.east) {output gate};
+    \draw[cc wire] (aT) -- (NL);
+    \draw[cc wire] (bT) -- (NR);
+    \draw[cc wire] (NL) -- (GL);
+    \draw[cc wire] (NR) -- (GR);
+    \draw[cc wire] (aT) -- (GR);
+    \draw[cc crossing] (bT) -- (GL);
+    \draw[cc wire] (GL) -- (T);
+    \draw[cc wire] (GR) -- (T);
+    \draw[cc wire] (T) -- (out);
+  \end{tikzpicture}
+  \caption{The circuit in Question~\ref{quest:1}.}
+  \label{fig:parity-question}
 \end{figure}
 \end{myquestion}
  
 See the answer at the  end of the chapter (page \pageref{trailer:xor-circuit}).
 
-
+\clearpage
 
 \section{Basic concepts: circuit families, language recognition, and function computation}
 
@@ -128,10 +186,10 @@ Let $\mathbb{N}$ denote the set of natural numbers starting from $1$.
 %\newcommand{\demph}[1]{\textbf{\emph{#1}}}
 
 A \emph{language} is a set of (finite) strings. Note that the language can contain infinite many strings, only that each string is finite. A \emph{string} is an ordered sequence of symbols from a fixed constant size alphabet. We shall use mainly strings over the alphabet consisting of two symbols $\bits$.
-Hence, a language is simply a set $L\subseteq\bits^*$ (recall, that $\bits^*$ is the set of all finite 0-1 strings, including the empty string). 
+Hence, a language is simply a set $L\subseteq\bits^*$ (recall, that $\bits^*$ is the set of all finite 0-1 strings, including the empty string). As we start from $n=1$, we understand the answer on the empty string to be given separately.
  
 
-\begin{tcolorbox}[float=t, colframe=white, colback=red!5, boxrule=0mm, sharp corners]
+\begin{tcolorbox}[colframe=white, colback=red!5, boxrule=0mm, sharp corners]
 \begin{definition}
 Let $T:\mathbb{N}\rightarrow \mathbb{N}$ be a function. 
 A \emph{$T(n)$-\textbf{sized circuit family}} is a sequence $\left\{C_n\right\}_{n \in \mathbb{N}}$ of Boolean circuits, where $C_n$ has $n$ input-gates (i.e., $n$ inputs-bits) and a single output-bit such that  $\left|C_n\right| \leq T(n), \forall n \in \mathbb{N}$.
@@ -154,21 +212,21 @@ the family $\left\{C_n\right\}_{n \in \mathbb{N}}$ \demph{computes} the function
 
 
 
-\begin{tcolorbox}[float=t, colframe=white, colback=red!5, boxrule=0mm, sharp corners]
+\begin{tcolorbox}[colframe=white, colback=red!5, boxrule=0mm, sharp corners]
 \textbf{Slice of function}\footnote{Not to be confused with \emph{The Slice Function}.}. 
  Let $f:\{0,1\}^*\to\{0,1\}$ be a Boolean function.
 We can consider the \emph{slice} \emph{of size} $n$ of $f$ to be the function $f_n:\{0,1\}^n\to\{0,1\}$, which is $f$ restricted to \emph{inputs of length precisely} $n$. 
 \end{tcolorbox}
 
 Similarly, we can consider $\left\{f_{n}\right\}_{n\in\mathbb{N}}$ to be the \textit{family} of Boolean functions $f_n:\{0,1\}^n\to \{0,1\}$, 
-for all $n$ at least 1 (so, this is a family of all slices of $f$). Hence, the family of functions $f_n$, for each input length $n$, denoted  $\left\{f_{n}\right\}_{n\in\mathbb{N}}$, is simply another way of writing the single function $f:\bits^*\to\bits$. 
+for all $n$ at least 1. Hence, the family of functions $f_n$, for each input length $n$, denoted $\left\{f_{n}\right\}_{n\in\mathbb{N}}$, together with $f$ on the empty string, is simply another way of writing the single function $f:\bits^*\to\bits$.
 
 
 
 
-
+\clearpage
 % _____________________________________________________
-\section{Quick recap:\ growth functions, $O$-notation and run-times}
+\section{Quick recap:\ growth functions, \texorpdfstring{$O$}{O}-notation and run-times}
 %_____________________________________________________
 
 
@@ -182,21 +240,21 @@ Recall the following notation for ``asymptotic less than'':
     \item 
  $f(n)=O(g(n))$ if there exist a positive constant $c$ (independent of $n$) and $n_0 \in \mathbb{N}$, such that  $\forall n \geq n_0 \quad f(n) \leq c g(n) $ (for two functions  $f, g: \mathbb{N} \rightarrow \mathbb{N}$).
 
-\item $f(n)=o(g(n))$ if $\lim _{n \rightarrow \infty} \frac{f(n)}{g(n)}=0$. That is, there is \emph{no} positive constant $c$ and no $n_0\in\N$ such that $f(n)\ge cg(n)$, for all $n\ge n_0$.
+\item $f(n)=o(g(n))$ if $\lim _{n \rightarrow \infty} \frac{f(n)}{g(n)}=0$. That is, for \emph{every} positive constant $c$ there is an $n_0\in\N$ such that $f(n)<cg(n)$, for all $n\ge n_0$.
 \end{enumerate}
 And here are the dual notation for ``asymptotic greater than'' symbols:
 \begin{enumerate}[resume]
 \item $g(n)=\Omega(f(n))$, if there exist a positive constant $c$ and $n_0\in\N$, such that $\forall n \ge n_0$, $g(n)\ge cf(n)$. Hence, $g(n)=\Omega(f(n))$ iff $f(n)=O(g(n))$.
-\item $g(n)=\omega(f(n))$ if $\lim _{n \rightarrow \infty} \frac{f(n)}{g(n)}=0$. That is, there is \emph{no} positive constant $c$ and no $n_0\in\N$ such that $f(n)\ge cg(n)$, for all $n\ge n_0$. Hence, $g(n)=\omega(f(n))$ iff $f(n)=o(g(n))$. \end{enumerate}
+\item $g(n)=\omega(f(n))$ if $\lim _{n \rightarrow \infty} \frac{f(n)}{g(n)}=0$. That is, for \emph{every} positive constant $c$ there is an $n_0\in\N$ such that $g(n)>cf(n)$, for all $n\ge n_0$. Hence, $g(n)=\omega(f(n))$ iff $f(n)=o(g(n))$. \end{enumerate}
 \end{trailer}
 
 \begin{trailer}{Basic Growth Rates}
 \begin{enumerate}
-    \item When $f=O\left(\log n\right)$ the base $b$ of $\log _b n$ is immaterial (why?).
+    \item When $f=O\left(\log n\right)$ the constant base $b>1$ of $\log _b n$ is immaterial (why?).
     
-    \item \emph{Polynomial growth rate} means $n^{O(1)}=2^{O\left(\log n\right)}=n^c$, for some constant $c$, namely $c$ is independent of $n$.
+    \item \emph{Polynomial growth rate} means $n^{O(1)}=2^{O\left(\log n\right)}$, namely, bounded above by $n^c$ for all sufficiently large $n$, for some constant $c$ independent of $n$.
     
-      \item $2^{O(n)}$ means $\leq 2^{c n}$ for some constant $c$ independent of $n$.
+      \item $2^{O(n)}$ means $\leq 2^{c n}$ for all sufficiently large $n$, for some constant $c$ independent of $n$.
     
     \item \emph{Exponential growth rate} (similarly, \emph{exponential bound})  means for us $2^{n^\delta}$, for a real constant $\delta>0$. (Some texts insist that ``exponential growth'' should only refer to $2^{cn}$, for a constant $c>0$. Note the difference between this and our definition!)
 \end{enumerate}
@@ -209,7 +267,9 @@ And here are the dual notation for ``asymptotic greater than'' symbols:
 We mainly consider the worst-case time for a problem to be solved by a given TM.
 
 \begin{definition}[Running time of Turing Machines]
-    Let $M$ be a $T M$ that halts on every input. Let $f: \mathbb{N} \rightarrow \mathbb{N}$ be a function, s.t., $f(n)$ is the max number  of steps it takes $M$ to halt on inputs of length $n$. We say $f$ is the running time of $M$. And that $M$ runs in time $f(n)$.
+    Let $M$ be a TM that halts on every input. Let $f: \mathbb{N} \rightarrow \mathbb{N}$ be a function, s.t., $f(n)$ is the max number  of steps it takes $M$ to halt on inputs of length $n$. We say $f$ is the running time of $M$. And that $M$ runs in time $f(n)$.
+The same definition holds for \emph{nondeterministic} TMs.
+We denote by $\operatorname{TIME}(f(n))$ the class of language determined by deterministic TM of running time at most $f(n)$. The class $\operatorname{NTIME}(f(n))$ denotes the language that are determined by nondeterministic TMs that run in time $f(n)$.
 \end{definition}
 
 
@@ -222,7 +282,7 @@ Be sure to recall the following basic concepts   (though we are not going to use
 
 \item[\textit{The class \P}:]  Polynomial time computation (also denoted  PTIME, or polytime, or p-time).
 
-\item[\textit{The class \NP, verifiers, short certificates}:] Nondeterministic Polynomial-time computation. Namely, the class of languages that can be decided by a nondeterministic Turing Machine in time bounded by a polynomial in the input length.  That is, if the input is of size $n$ the running time of the nondeterministic Turing machine should not exceed $n^c$, for some constant $n$ independent of $n$ (e.g.,  $c=40$). 
+\item[\textit{The class \NP, verifiers, short certificates}:] Nondeterministic Polynomial-time computation. Namely, the class of languages that can be decided by a nondeterministic Turing Machine in time bounded by a polynomial in the input length.  That is, if the input is of size $n$ the running time on each computation path should not exceed $n^c$, for some constant $c$ independent of $n$ (e.g.,  $c=40$), for all sufficiently large $n$. 
 
 \item[SAT:] the Boolean Satisfiability problem:\ given a propositional formula determine if there exists a boolean (i.e., 0-1) assignment that satisfies the formula. 
 
@@ -235,7 +295,7 @@ Be sure to recall the following basic concepts   (though we are not going to use
 
 
 \begin{definition}[polynomial-size circuits; \Ppoly] The class \Ppoly~is the class of languages that are decidable by polynomial-size circuit families.
-That is, $\Ppoly=\bigcup_{c \in \mathbb{N}} \operatorname{\SIZE}\left(n^c\right)$.
+That is, $\Ppoly=\bigcup_{c \in \mathbb{N}} \operatorname{\SIZE}\left((n+1)^c\right)$. (Why $n+1$? Note that $1^c=1$ for every $c$, while already $\neg x_1$ requires two nodes.)
 \end{definition}
 
 
@@ -247,22 +307,24 @@ $\P \subseteq \Ppoly$.
 Assignment/tutorial.
 [See for a sketch in Arora-Barak'10, Sec. 6.1.1. page 110; \cite{AB09}]. \end{proof}
 
+Hence, if SAT is not in \Ppoly, then $\P\neq\NP$.
+
 \section{Our main focus: lower bounds}
 
 
 \begin{tcolorbox}[colframe=white, colback=green!5, boxrule=0mm, sharp corners]
 \textbf{Lower bounds, hard functions}.
-We say that we have a \textit{super-polynomial lower bound against \Ppoly}, namely a super-polynomial lower bound against (polynomial-size) Boolean circuits, if the following occurs: there exists a Boolean function $f:\{0,1\}^*\to \{0,1\}$ such that no polynomial-size circuit family $\left\{C_n\right\}_n$ computes $f$. In other words, $f$ is not in $\Ppoly$. If we show that $f\not\in\operatorname{\SIZE}(T(n))$, we say that we have \textit{proven a $T(n)$-lower bound for $f$} (against Boolean circuits). We say that this $f$ is \emph{hard} for $\operatorname{\SIZE}(T(n))$.
+We say that we have a \textit{super-polynomial lower bound against \Ppoly}, namely a  lower bound against polynomial-size Boolean circuits, if the following occurs: there exists a Boolean function $f:\{0,1\}^*\to \{0,1\}$ such that no polynomial-size circuit family $\left\{C_n\right\}_n$ computes $f$. In other words, $f$ is not in $\Ppoly$. If we show that $f\not\in\operatorname{\SIZE}(T(n))$, we say that we have \textit{proven a $T(n)$-lower bound for $f$} (against Boolean circuits). We say that this $f$ is \emph{hard} for $\operatorname{\SIZE}(T(n))$.
 \end{tcolorbox}
 
 
-
+%\clearpage
 \paragraph{Discussion:\ Motivation for Circuit Complexity}
 
 \begin{enumerate}
-\item  Non-uniformity: Notice that for every fixed input length $n_0$ in a circuit family $\{C_n\}_n$, the circuit $C_{n_0}$ can behave very differently from the other circuits in the family. Namely, each circuit $C_n$ may compute correctly the $n$th slice $f_n$ of a Boolean function $f:\bits^*\to\bits$, while for each different $n$ the circuit looks very different from the other circuits. This means that the family is \emph{non-uniform}, which  formally means that there is no Turing Machine that given an input size $n$ as its input, outputs a description of the circuit $C_n$ (for that input size). 
+\item  Non-uniformity: Notice that for every fixed input length $n_0$ in a circuit family $\{C_n\}_n$, the circuit $C_{n_0}$ can behave very differently from the other circuits in the family. Namely, each circuit $C_n$ may compute correctly the $n$th slice $f_n$ of a Boolean function $f:\bits^*\to\bits$, while for each different $n$ the circuit looks very different from the other circuits. This means that our model is \emph{non-uniform}, which  formally means that we do not require a Turing Machine that given an input size $n$ as its input, outputs a description of the circuit $C_n$ (for that input size). 
 
-Therefore, we may want to discover whether there is a non-uniform circuit family that solves SAT. This still would not mean that there is a polytime Turing Machine solving SAT. In other words, perhaps for each input length $n$, $C_n$ is a circuit of quadratic size $O(n^2)$ that solves SAT?
+Therefore, we may want to discover whether there is a non-uniform polynomial-size circuit family that solves SAT. This still would not mean that there is a polytime Turing Machine solving SAT. In other words, perhaps for each input length $n$, $C_n$ is a circuit of quadratic size $O(n^2)$ that solves SAT?
 
 %Note that Karp-Lipton showed that the Polynomial Time Hierarchy denoted PH does not collapse 
 %$\Rightarrow \NP \subseteq \P/\poly$.
@@ -272,7 +334,11 @@ Therefore, we may want to discover whether there is a non-uniform circuit family
 \item 
 Note the following curious \emph{open} problem: $\quad \NEXP\stackrel{?}{\subseteq}\P/\poly$.
 
-Notice that by the \emph{time hierarchy theorem} $\EXP\not\subseteq \P$ (that is, exponential time \EXP\ is properly a bigger class than \P). Hence, clearly, $\NEXP\not\subseteq\P$. But when we consider the non-uniform version of \P, namely, \P/\poly, we already do not know if every  language in \NEXP\ is also in \P/\poly. (We do know that there are languages in $\P/\poly$ that are not in \NEXP, because \P/\poly\ is not a uniform class, hence even undecidable languages are in \P/\poly, but not in the uniform class \NEXP.)  
+Recall that $\NEXP$ is the class of languages determined by nondeterministic exponential-time Turing machines, namely the languages in $\cup_{c\in\N}{\operatorname{NTime}({2^{n^c}})}$. 
+
+
+
+Notice that by the \emph{time hierarchy theorem} $\EXP\not\subseteq \P$ (that is, exponential time \EXP\ is properly a bigger class than \P). Hence, clearly, $\NEXP\not\subseteq\P$. But when we consider the non-uniform version of \P, namely, \P/\poly, we already do not know if every  language in \NEXP\ is also in \P/\poly. (We do know that there are languages in $\P/\poly$ that are not in \NEXP. Indeed, let $A\subseteq\N$ be undecidable. For $n\in A$ take $C_n$ to be $x_1\lor\neg x_1$, and otherwise $x_1\land\neg x_1$. This gives size $n+2$ circuits for $\{x:|x|\in A\}$. Why is this language undecidable?)
 
 
 
@@ -291,10 +357,10 @@ Notice that by the \emph{time hierarchy theorem} $\EXP\not\subseteq \P$ (that is
 
 
 
-
+%\clearpage
 
 \begin{theorem}[Shannon lower bound]
-    For every $n>1$ there exists a function $f:\{0,1\}^n \rightarrow\{0,1\}$ that cannot be computed by a circuit of size  $\le \nicefrac{2^n}{10 n}$.
+    For every $n>1$ there exists a function $f:\{0,1\}^n \rightarrow\{0,1\}$ that cannot be computed by a circuit of size  $\le \frac{2^n}{10n}$.
 \end{theorem}
 
 
@@ -304,7 +370,7 @@ To prove this theorem, we are going to use a \emph{counting argument}.
 \end{svgraybox}
 
 \begin{proof}
-We are going to count the number of distinct possible circuits of size at most $\nicefrac{2^n}{10 n}$, and conclude that this number is smaller than the number of possible distinct Boolean functions $f:\bits^n\to\bits$. Hence, we cannot cover all possible Boolean functions with $n$ variables with the set of circuits of size at most $\nicefrac{2^n}{10 n}$. Namely, there is a Boolean function that cannot be computed by any circuit of size at most $\nicefrac{2^n}{10 n}$.
+We are going to bound from above the number of distinct Boolean functions computed by circuits of size at most $2^n/(10n)$, and conclude that this number is smaller than the number of possible distinct Boolean functions $f:\bits^n\to\bits$. Hence, we cannot cover all possible Boolean functions with $n$ variables with the set of circuits of size at most $2^n/(10n)$.
 
  
 
@@ -326,50 +392,74 @@ We are going to count the number of distinct possible circuits of size at most $
 
 
 \begin{claim}
-We can encode a boolean circuit of size $S$ with at most $5\cdot S \log S$ bits.
+We can encode a Boolean circuit of size $S$ with at most $5\cdot S\log_2 S$ bits.
 \end{claim}
 
 \begin{proofclaim}
-Using adjacency list to encode a circuit of size at most $S$.   Note that since $S$ is the upper bound of the size of the circuit, we can label the gates of the circuit by numbers from $\{0,1,2,\dots,S-1\}$. Thus, every gate $i$ can be encoded by $\lceil \log S \rceil$ bits.  Each entry $i$ in the list contains at most two numbers $j,k<i\le S-1$ designating that the gates $j,k$ have both an incoming edge into the gate $i$ (if the gate $i$ is ``$\neg$'' it has fan-in one, and we need only one number). This amounts to $\le 2\cd \lceil\log S\rceil$ bits. We also need to encode the gate type ($\lor,\land,\neg$) and for this we need only two extra bits. So all in all, each cell in the list uses only $2+2\cd\lceil\log S\rceil$ many bits.
+Using adjacency list to encode a circuit of size $S$. Label the nodes by the numbers $0,1,\ldots,S-1$, in topological order, putting the output node last. Thus, every node number can be encoded by $\lceil\log_2 S\rceil$ bits.
+
+The entry for gate $i$ in the list contains at most two numbers $j,k<i$ designating the nodes with an incoming edge into gate $i$ (if gate $i$ is a $\neg$-gate we need only one number). We also need to encode the gate type ($\lor,\land,\neg$) and for this we need only two extra bits. We use the fourth possibility for an input node, writing $0,\ldots,n-1$ for $x_1,\ldots,x_n$, resp. We fill unused places with zeros.
+
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=1.1\linewidth]{images/shannon_table.png}
-    \caption{The encoding scheme for a Boolean circuit of size $S$.}
-    \label{fig:enter-label}
+  \centering
+  \begin{tikzpicture}[x=23pt,y=25pt]
+    \COnePair{c}{x_1}{x_2}{\land}{\lor}
+    \foreach \p/\q in {L/0,NL/2,GL/4}
+      \node[anchor=east,font=\scriptsize] at ([xshift=-2pt]c\p.west) {\q};
+    \foreach \p/\q in {R/1,NR/3,GR/5,T/6}
+      \node[anchor=west,font=\scriptsize] at ([xshift=2pt]c\p.east) {\q};
+    \begin{scope}[shift={(3,0)},x=1pt,y=1pt]
+      \draw[line width=.6pt] (0,94) -- (188,94) (0,-7) -- (188,-7);
+      \draw[line width=.35pt] (0,81) -- (188,81);
+      \node[font=\small] at (11,87.5) {$i$};
+      \node[font=\small] at (42,87.5) {node};
+      \node[font=\small] at (77,87.5) {type};
+      \node[font=\small] at (119,87.5) {$j$};
+      \node[font=\small] at (164,87.5) {$k$};
+      \foreach \i/\g/\t/\j/\k in {0/x_1/11/000/000,1/x_2/11/001/000,
+        2/\neg/00/000/000,3/\neg/00/001/000,
+        4/\land/01/010/001,5/\land/01/000/011,6/\lor/10/100/101}{
+        \begin{scope}[shift={(0,{74.5-12.5*\i})}]
+          \node[font=\small] at (11,0) {\i};
+          \node at (42,0) {$\g$};
+          \node[font=\small\fontfamily{cmtt}\selectfont] at (77,0) {\t};
+          \node[font=\small\fontfamily{cmtt}\selectfont] at (119,0) {\j};
+          \node[font=\small\fontfamily{cmtt}\selectfont] at (164,0) {\k};
+        \end{scope}}
+      \draw[line width=.35pt] (59,94) -- (59,-7);
+    \end{scope}
+  \end{tikzpicture}
+  \caption{The circuit in Fig.~\ref{fig:circuit-and-tree}(a) and its encoding. Here $S=7$. Only the last three columns are written down, row by row.}
+  \label{fig:circuit-encoding}
 \end{figure}
 
-
-We have:
-$$
-S \cdot(2+2 \lceil \log S \rceil) = 
-2S +2S \lceil \log S \rceil \leq  4 S \ceil {\log S}\le 5S\log S.$$
+So all in all, each cell uses only $2+2\lceil\log_2 S\rceil$ bits. For $S\geq 3$ we have
+\[
+ S(2+2\lceil\log_2 S\rceil)\leq S(4+2\log_2 S)\leq 5S\log_2 S.
+\]
+For $S=2$ we use only 4 bits per cell.
 \end{proofclaim}
 
-We now show that the number of circuits of size $\leq 2^n / 10 n$ is smaller than the number of possible Boolean functions with $n$ inputs.
-Thus,  there exists a Boolean function that cannot be computed by a circuit of size $\leq 2^n / 10 n$.
+Put $S=\lfloor 2^n/(10n)\rfloor$. If $S<n$ we are done, since already the input nodes contribute $n$ to the size of the circuit. Now, notice that it suffices to count circuits of size \emph{precisely} $S$. Indeed, if $|C|<S$, replace $C$ by $C\lor C$, using the output of the \emph{same} circuit twice. This adds a single gate and does not change the function. We repeat this till we reach size $S$.
 
-The number of circuits of size $S$ is bounded from above by the number of distinct codes of circuits of size $S$, which is
-$$
-\begin{aligned}
-& \leq 2^{5 \cdot S \log S} \\
-& =2^{\left(5 \cdot \frac{2^{n}}{10n} \cdot \log \left(\frac{2^n}{10n}\right)\right)}=
-2^{\left(5 \cdot \frac{2^n}{10 n} \cdot(n-\log 10 n)\right)} \\
-& \leq 2^{\frac{5 n}{10 n} \cdot 2^n}=2^{2^{n-1}} . 
-\end{aligned}
-$$
-% $$
-% \begin{aligned}
-% & \leq 2^{9 \cdot S \log S} \\
-% & =2^{\left(9 \cdot 2^{n / 10 n} \cdot \log \left(2^n / 10 n\right)\right)}=2^{\left(9 \cdot 2^n / 10 n \cdot(n-\log 10 n)\right)} \\
-% & \leq 2^{\frac{9 n}{10 n} \cdot 2^n}=2^{\frac{9}{10} \cdot 2^n} . 
-% \end{aligned}
-% $$
-But this is 
-less than $2^{2^n}$ the number of distinct Boolean functions $f:\{0,1\}^n\to\{0,1\}$. 
+Now, $\log_2 S\leq n$. Thus, the number of distinct Boolean functions computed by circuits of size at most $S$ is bounded from above by the number of distinct codes, which is at most
+\[
+  2^{5S\log_2 S}
+  \leq 2^{5\cdot\frac{2^n}{10n}\cdot n}
+  = 2^{2^{n-1}} < 2^{2^n}.
+\]
+But $2^{2^n}$ is the number of distinct Boolean functions $f:\{0,1\}^n\to\{0,1\}$.
 \end{proof}
 
-\noindent \textbf{Note}:  The reason our size lower bound is $2^n/10n$, instead for example a stronger lower bound of $2^n/c$, for some constant $c$, is that encoding a circuit is \emph{super linear} (i.e., $\Omega (n\cd\log n)$). 
-Note indeed that using smaller codes for circuits amounts to stronger (i.e., bigger) lower bounds:  if we denote by $code(S)$ the maximal length needed to encode circuits of size $S$, then $2^{code(S)}$ is the number of different codes, which bounds the number of different functions computed by size $S$ circuits. In the proof we need to show that $2^{code(S)}<2^{2^n}$. Thus, as $code(S)$ gets smaller as a function of $S$, namely the encoding of circuits is more efficient, we get a better lower bound: we get that the inequality $2^{code(S)}<2^{2^n}$ holds for \emph{bigger} $S$.  
+Notice that we have actually proved more. What fraction of the Boolean functions on $n$ variables can be computed by circuits of size at most $S$? At most
+\[
+  \frac{2^{2^{n-1}}}{2^{2^n}}=2^{-2^{n-1}}.
+\]
+Hence, \emph{most} functions are hard.
+\medskip
+
+\noindent \textbf{Note}:  The reason our size lower bound is $2^n/(10n)$, instead for example a stronger lower bound of $2^n/c$, for some constant $c$, is that our encoding of a circuit is \emph{super linear} (i.e., $\Theta(S\cdot\log S)$ bits, where $S$ is the size of the circuit).
+Note indeed that using smaller codes for circuits amounts to stronger (i.e., bigger) lower bounds: if we denote by $code(S)$ the number of bits in a fixed-length encoding of circuits of size $S$, then $2^{code(S)}$ bounds the number of different functions computed by size $S$ circuits. In the proof we need to show that $2^{code(S)}<2^{2^n}$. Thus, as $code(S)$ gets smaller as a function of $S$, namely the encoding of circuits is more efficient, we get a better lower bound: we get that the inequality $2^{code(S)}<2^{2^n}$ holds for \emph{bigger} $S$.
 
 
  
@@ -386,7 +476,7 @@ Note indeed that using smaller codes for circuits amounts to stronger (i.e., big
 
 
 \begin{trailer}{Answer to Question \ref{quest:1}}\label{trailer:xor-circuit}
-     PARITY on 4 input bits. It outputs 1 iff the number of 1's in the input is odd. I.e., it computes the XOR of $x_1, \ldots, x_4$. In other words, it computes the function $x_1+x_2+x_3+x_4 \mod 2$, where $x_i\in\bits$, for $i\in[4]$. (Understand why that is. Hint: recall that ${\neg A}\lor B$ is logically equivalent to $A\to B$. So $\neg (A\to B) \land \neg(B\to A)$ computes the XOR of $A, B$. Now, notice that this structure repeats throughout the circuit.)
+     PARITY on 4 input bits. It outputs 1 iff the number of 1's in the input is odd. I.e., it computes the XOR of $x_1, \ldots, x_4$. In other words, it computes the function $x_1+x_2+x_3+x_4 \mod 2$, where $x_i\in\bits$, for $i\in[4]$. (Understand why that is. Hint: recall that ${\neg A}\lor B$ is logically equivalent to $A\to B$. So $(A\to B)\land(B\to A)$ computes $A\leftrightarrow B$, and \emph{negating} this computes the XOR of $A,B$. Now, notice that the two lower $\land$ gates compute $A=\neg(x_1\oplus x_2)$ and $B=\neg(x_3\oplus x_4)$, resp. The output is $A\oplus B$. Why do the two negations cancel out?)
 \end{trailer}
 %\eject
 

@@ -1,6 +1,6 @@
-\chapter{Introduction to Proof Complexity}
+\chapter{Introduction to Proof Complexity}\raggedbottom
 
-Up to this point we have  seen \textbf{circuit complexity}, in which we wanted to understand the resources required to \emph{compute} a function. And specifically, what is the minimal size of a Boolean circuit computing a given function (as a function of the number of input bits).
+Up to this point we have  seen \textbf{circuit complexity}, in which we wanted to understand the resources required to \emph{compute} a function. And specifically, what is the minimal size of a Boolean circuit computing a given function (as a function of the number of input bits)?
 
 We now consider \textbf{proof complexity}. Instead of analysing the size of circuits computing Boolean
 functions, we address the following question:
@@ -13,7 +13,7 @@ functions, we address the following question:
 \hangindent=2em
 \hangafter=0
 {\it Given a propositional proof system, and a tautological
-statement (valid statement; namely a propositional
+statement (a valid statement; namely a propositional
 formula that is 1 under any assignment), what is the
 shortest proof of this statement?
 }
@@ -25,12 +25,12 @@ does not have small circuits then $\P \neq \NP$), proof
 complexity is motivated by the $\NP$ vs $\coNP$ question as we shall see.
 
 % Do not use float option, otherwise it's not put inline. 
-\begin{tcolorbox}[colframe=white, colback=gray!5, boxrule=0mm, sharp corners]
+\begin{tcolorbox}[colframe=white, colback=gray!5, boxrule=0mm, sharp corners,breakable]
 \textbf{Recall some basic notions from complexity classes.
 }
 \\
 
-\textbf{\NP}: the class of  languages whose positive instances have polynomial-size witnesses. Namely, languages for which a positive input can be verified in polynomial-time. \\\\
+\textbf{\NP}: the class of  languages whose positive instances have polynomial-size witnesses. Namely, languages for which a positive input can be verified in polynomial time given the witness. \\\\
 \textbf{\coNP}: the class of  languages whose \textit{negative} instances have
 polynomial-size witnesses.
 Namely, languages for which a positive input may lack a short witness that can be efficiently verified, but a negative input does have an easily verifiable short witness.\\
@@ -42,17 +42,17 @@ Formally:
 
 
 
-$L \in \NP$: There is a relation $R(\bar{x}, \bar{y})$ in $\P$ and a constant $C$, such that $x \in L$ iff 
+$L \in \NP$: There is a relation $R(\bar{x}, \bar{y})$ in $\P$ and a constant $C$, such that $\bar{x} \in L$ iff
 \[ \exists \bar{y} (|\bar{y}| \leq |\bar{x}|^C \land R(\bar{x}, \bar{y}) = 1). \]
 
 $L \in \coNP$: Let 
 \[ \bar{L} = \{ x \in \{0,1\}^* \mid x \notin L \}. \]
 Then $L \in coNP$ iff $\bar{L} \in NP$.
 
-In other words, there is a relation $R(\bar{x}, \bar{y})$ in $\P$ and a constant $C$, such that $x \in L$ iff 
+In other words, there is a relation $R(\bar{x}, \bar{y})$ in $\P$ and a constant $C$, such that $\bar{x} \in L$ iff
 \[ \forall \bar{y} (|\bar{y}| \leq |\bar{x}|^C \to R(\bar{x}, \bar{y}) = 0). \]
 
-For concreteness, we can think of $\NP$ and $\coNP$ as their representative complete problem:
+For concreteness, we can think of $\NP$ and $\coNP$ in terms of their representative complete problems:
 \begin{align*}
     SAT \text{ as }  \NP \\
     UNSAT \text{ as } \coNP.
@@ -62,7 +62,7 @@ Indeed  SAT is \NP-complete, hence, UNSAT is \coNP-complete.
 
 \begin{itemize}
     \item For a language $L$ in NP, we know we have short (polynomial-size) proofs for every $x$ in $L$: if $L = SAT$, then the short proof is simply the satisfying assignment.
-    \item For language $L$ in coNP, we don't know if $x$ in $L$ have short proofs. If $L = UNSAT$, and $x$ is in $L$, then it is unclear what kind of short proofs are there for unsatisfiability? In fact, it is open if there are.
+    \item For a language $L$ in coNP, we don't know in general if all $x$ in $L$ have short, efficiently verifiable proofs. If $L = UNSAT$, and $x$ is in $L$, then it is unclear what kind of short proofs there are for unsatisfiability. In fact, it is open if there are such proofs for every unsatisfiable formula.
     \item To study this question we investigate proofs in different proof systems (like circuits in different circuit classes).
 \end{itemize}
 
@@ -76,9 +76,9 @@ Indeed  SAT is \NP-complete, hence, UNSAT is \coNP-complete.
 For the rest of this chapter we focus on a  concrete proof system, which is well studied, simple enough to describe and investigate, and quite well-understood. 
 
 
-\begin{tcolorbox}[colframe=white, colback=red!5, boxrule=0mm, sharp corners]
+\begin{tcolorbox}[colframe=white, colback=red!5, boxrule=0mm, sharp corners,breakable]
 \begin{definition}[Resolution Refutations]
-Let $F$ be a set of  clauses $C_1, \dots, C_m$. A \textit{resolution derivation of the clause $D$ from $F$}, in symbols $F\vdash D$,  is a sequence of clauses $D_1, \dots, D_t$ such that the final clause $D_t = D$ 
+Let $F$ be a set of  clauses $C_1, \dots, C_m$. We consider a clause as a set of literals, so $x\lor x$ is simply $x$. A \textit{resolution derivation of the clause $D$ from $F$}, in symbols $F\vdash D$,  is a sequence of clauses $D_1, \dots, D_t$ such that the final clause $D_t = D$
 %(the empty clause, which stands for the truth-value %\emph{false}), 
 and every $D_i$, $i=1,\dots,t$, is one of the following:
 \begin{itemize}
@@ -97,18 +97,18 @@ $D_i$ is an initial clause $C_j$ for some $j=1,\dots,m$, or
 \end{center}
 where $D_i=A\lor B$ and $A, B$ are some (possibly empty) clauses.
 \item 
-$D_i$ was derived by the following rule: 
+$D_i$ was derived from $D_j$, $j<i$, by the following rule:
 
 \textbf{Weakening Rule:}
 \begin{center}
     \begin{tabular}{c}
         \hline
         From $A$   \\
-        Derive $A \lor l$   \\
+        Derive $A \lor \ell$   \\
         \hline
     \end{tabular}
 \end{center}
-where $D_i=A\lor l$, for $l$ some literal and $A$\ some possibly empty clause. 
+where $D_j=A$ and $D_i=A\lor \ell$, for $\ell$ some literal and $A$\ some possibly empty clause.
 \end{itemize}
 
 The \textbf{size} of a resolution derivation is the \emph{number of clauses} it has.
@@ -120,23 +120,42 @@ A \textbf{resolution refutation} of the CNF formula $F$ is a derivation of the  
 %
 %
 %
-\begin{figure}[H]\label{fig:res-refutation}
-\includegraphics{images/resolution-example.png}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,>=stealth,line width=.52pt,font=\small,
+  clause/.style={draw,inner xsep=5pt,inner ysep=3pt,minimum height=18pt},
+  derived/.style={clause,fill=black!7}]
+  \node[clause] (a) at (-98,116) {$x_1\lor\underline{\neg x_2}\lor x_3$};
+  \node[clause] (b) at (2,116) {$x_4\lor\underline{x_2}\lor x_3$};
+  \node[derived] (c) at (-48,87) {$\underline{x_1}\lor x_3\lor x_4$};
+  \node[clause] (d) at (64,87) {$\underline{\neg x_1}\lor x_4$};
+  \node[derived] (e) at (8,58) {$\underline{x_3}\lor x_4$};
+  \node[clause] (f) at (-68,58) {$\underline{\neg x_3}$};
+  \node[derived] (g) at (-30,29) {$\underline{x_4}$};
+  \node[clause] (h) at (-94,29) {$\underline{\neg x_4}$};
+  \node[derived] (j) at (-62,0) {$\square$};
+  \foreach \u/\v/\w in {a/b/c,c/d/e,f/e/g,h/g/j}{
+    \draw[->] (\u.south)--([xshift=-5pt]\w.north);
+    \draw[->] (\v.south)--([xshift=5pt]\w.north);}
+  \node at (67,31) {\textsc{Size} $=9$};
+  \node[anchor=west] at (-48,0) {(the empty clause, i.e., ``false'')};
+\end{tikzpicture}
 \caption{Example of a resolution refutation depicted as a tree whose labels are clauses.}
+\label{fig:res-refutation}
 \end{figure}
 As a sequence of clauses, we can depict the refutation in Figure \ref{fig:res-refutation} as follows:
 
 
 \[
 \begin{array}{ll}
-1. & x_1 \vee x_2 \vee x_3 \quad \text{(Axiom)} \\
+1. & x_1 \vee \neg x_2 \vee x_3 \quad \text{(Axiom)} \\
 2. & x_4 \vee x_2 \vee x_3 \quad \text{(Axiom)} \\
-3. & x_1 \vee x_2 \vee x_3 \vee x_4 \quad \text{(Derived from 1, 2)} \\
-4. & x_1 \vee x_2 \vee \neg x_4 \quad \text{(Axiom)} \\
-5. & x_1 \vee x_3 \quad \text{(Derived from 4, 3)} \\
-6. & x_3 \vee x_4 \quad \text{(Axiom)} \\
-7. & x_3 \quad \text{(Derived from 5, 6)} \\
-8. & x_1 \quad \text{(Axiom)} \\
+3. & x_1 \vee x_3 \vee x_4 \quad \text{(Derived from 1, 2)} \\
+4. & \neg x_1 \vee x_4 \quad \text{(Axiom)} \\
+5. & x_3 \vee x_4 \quad \text{(Derived from 3, 4)} \\
+6. & \neg x_3 \quad \text{(Axiom)} \\
+7. & x_4 \quad \text{(Derived from 5, 6)} \\
+8. & \neg x_4 \quad \text{(Axiom)} \\
 9. & \text{False} \quad \text{(Derived from 7, 8).}
 \end{array}
 \]
@@ -158,13 +177,13 @@ As a sequence of clauses, we can depict the refutation in Figure \ref{fig:res-re
 %     \item Derive from $7,8$
 % \end{itemize}
 
- The example depicted a \textbf{tree-like} resolution refutation because the underlying structure is a \textbf{tree}. Formally, this means that every clause in the refutation is used at most once in a resolution rule (to derive a new clause). 
+ The example depicted a \textbf{tree-like} resolution refutation because the underlying structure is a \textbf{tree}. Formally, this means that every occurrence of a clause in the refutation is used at most once in a resolution or weakening rule (to derive a new clause).
 
-A resolution refutation that is \textbf{not} a tree, namely, the same occurrence of a clause can be used in more than one resolution-rule or weakening-rule applications, is called a \textbf{DAG-like refutation}. Because the refutation can be drawn as a \textbf{Directed Acyclic Graph}.
+A resolution refutation in which the same occurrence of a clause can be used in more than one resolution-rule or weakening-rule application is called a \textbf{DAG-like refutation}, because the refutation can be drawn as a \textbf{Directed Acyclic Graph}. In particular, every tree-like refutation is also a DAG-like refutation.
 
 
 \begin{remark}
-We use the word "proof" and "refutation" interchangeably in proof complexity.
+We use the words "proof" and "refutation" interchangeably in proof complexity.
 \end{remark}
 
 Note that a refutation of a CNF formula is a proof that the CNF formula  is unsatisfiable. Or in other words, a proof that the negation of the CNF is a tautology, i.e., evaluates to 1 under every assignment.
@@ -182,34 +201,51 @@ We need the following simple definitions and notations to explain the completene
 For a variable $x$ we define $x^1 := x$ and $x^0 := \neg x$.
  
 
-\begin{definition}[Restriction of a  refutation]
+\begin{definition}[Restriction of a CNF]
 Let $F$ be a CNF formula.
 Define $F{\rst}_{x_i = \epsilon}$, $~\epsilon \in \{0,1\}$ as follows:
 For all clauses $C$ in $F$ do:
 \begin{enumerate}
-    \item If $C$ is a clause in $F$ and $x_i^\epsilon \in C$, then delete $C$ from $F$ (because the clause is true under the assignment, it does not contribute to unsatisfiability).
-    \item If $x_i^{1-\epsilon} \in C$, then delete the literal $x_i^{1-\epsilon}$ from $C$, but keep $C$ (because, $C\lor x_i^{1-\eps}\equiv C$; note that $C$ can be the empty clause $\square $). 
+    \item If $C$ is a clause in $F$ and $x_i^\epsilon \in C$, then delete $C$ from $F$ (because the clause is true under the assignment and thus does not contribute to unsatisfiability).
+    \item Otherwise, if $x_i^{1-\epsilon} \in C$, then delete the literal $x_i^{1-\epsilon}$ from $C$, but keep the remaining clause $D$ (because $D\lor 0\equiv D$; note that $D$ can be the empty clause $\square $).
     \item Otherwise, do nothing.
 \end{enumerate}
 \end{definition}
 
 \textbf{Examples:}
 \begin{enumerate}
-    \item $(x_1 \lor x_2 \lor x_3)$  
+    \item $F=(x_1 \lor x_2 \lor x_3)$
     \[
-    F\rst_{x_1 = 0} \Rightarrow (x_2 \lor x_3)
+    F\rst_{x_1 = 0} = (x_2 \lor x_3)
     \]
 
-    \item $(x_1 \lor x_2 \lor \neg x_3)$  
+    \item $F=(x_1 \lor x_2 \lor \neg x_3)$
     \[
-    F\rst_{x_1 = 1} \Rightarrow (1\lor x_2 \lor \neg x_3)\equiv 1
+    F\rst_{x_1 = 1} \equiv (1\lor x_2 \lor \neg x_3)\equiv 1
     \]
-    (Delete this clause  because it is not usable in a refutation).
+    (Delete this clause  because it is satisfied).
 \end{enumerate}
 
 \textbf{Conclusion:}  
-$F\rst_{x = \epsilon}$ for $\epsilon \in \{0,1\}$ is simply assigning $0,1$ in $F$ for $x$, where $0,1$ then leads to deletion of literal or clause, respectively.
+$F\rst_{x = \epsilon}$ for $\epsilon \in \{0,1\}$ is simply assigning $\epsilon$ to $x$ in $F$, where a literal becoming 0 or 1 then leads to deletion of the literal or the clause, respectively.
+We also write $F_{x=\epsilon}$ for $F\rst_{x=\epsilon}$.
 
+\begin{proposition}[Restriction of a refutation]\label{prop:res-restrict}
+Suppose $\pi$ is a resolution refutation of $F$. By restricting $\pi$ we get a resolution refutation $\pi\rst_{x_i=\epsilon}$ of $F\rst_{x_i=\epsilon}$, without increasing the size or the width (the maximal number of literals in a clause). Furthermore, a tree-like refutation stays tree-like.
+\end{proposition}
+\begin{proof}
+We go over the lines of $\pi$ in order. Delete each clause that becomes true. For each remaining clause $C$ we shall derive a \emph{subclause} of $C\rst_{x_i=\epsilon}$ (i.e., a subset of its literals), using at most one new line.
+\begin{enumerate}
+    \item If $C$ is an initial clause, simply take $C\rst_{x_i=\epsilon}$, which is an initial clause of $F\rst_{x_i=\epsilon}$.
+    \item If $C$ was derived by weakening, the subclause we already have for its premise will do.
+    \item Suppose we resolved $A\lor x_j$ and $B\lor\neg x_j$ to get $C=A\lor B$. If $j=i$, one premise disappears, and the subclause we already have for the other premise will do. Indeed, assigning $x_i=0$ leaves us with a subclause of the restriction of $A$, and assigning $x_i=1$ leaves us with a subclause of the restriction of $B$.
+
+    If $j\ne i$, neither premise disappears, since otherwise $A\lor B$ would also have disappeared. If our two subclauses still contain $x_j$ and $\neg x_j$, respectively, resolve them. Every literal left in the resolvent belongs to the restriction of $A$ or of $B$. If, say, $x_j$ is missing from the first, we already have a subclause of the restriction of $A$, and so of the restriction of $A\lor B$. If $\neg x_j$ is missing from the second, we use the subclause of the restriction of $B$.
+\end{enumerate}
+The only subclause of $\square$ is $\square$! Thus we get a refutation. We have only deleted lines or replaced clauses by subclauses. In a tree, when we keep just one premise we simply cut off the other subtree, so that no line is used twice.
+\end{proof}
+
+\textbf{Note:} The argument applies to a derivation of any clause $D$ that does not become true, giving a derivation of a subclause of the restriction of $D$. Also, if a refutation uses a variable that does not occur in $F$, we can simply set this variable to 0. This leaves $F$ unchanged and gets rid of the variable in the refutation.
 
 
 
@@ -222,20 +258,19 @@ Let $F$ be a CNF formula that is unsatisfiable. This means that $F$ evaluates to
 
 We construct a resolution refutation by induction on the number of variables $n$.
 
-\Base $F$ contains one variable. 
-If $F$ contains just one variable, say $x_1$, and is unsatisfiable, then it must contain both $x_1$ and $\neg x_1$ as clauses (each with a single literal).
+\Base If $F$ contains no variables, $F$ must contain $\square$, and we are done.
+If $F$ contains just one variable, say $x_1$, and is unsatisfiable, then, unless $\square\in F$, it must contain both $x_1$ and $\neg x_1$ as clauses (each with a single literal).
 Resolving these two immediately yields the empty clause $\square$.
 
-\induction  Assume that resolution is complete for CNFs with $n$ variables.
-    \item Now, consider a CNF $F$ with $n+1$ variables.
-    \item We perform a ``splitting argument'' by considering:
-    \begin{itemize}
-        \item $F\rst_{x_{n+1}=1}$, the simplified formula when $x$ is set to true.
-        \item $F\rst_{x_{n+1}=0}$, the simplified formula when $x$ is set to false. 
-
-Since $F$ is unsatisfiable, both $F\rst_{x_{n+1}=1}$ and $F\rst_{x_{n+1}=0}$ must also be unsatisfiable.
-        \item By the induction hypothesis, there exist resolution refutations for both. We can \emph{glue} these refutations into one, as is shown in the Gluing Lemma below eventually leading to the empty clause $\square$.
+\induction  Assume that resolution is complete for CNFs with at most $n$ variables.
+Now, consider an unsatisfiable CNF $F$ with $n+1$ variables.
+We perform a ``splitting argument'' by considering:
+\begin{itemize}
+        \item $F\rst_{x_{n+1}=1}$, the simplified formula when $x_{n+1}$ is set to true.
+        \item $F\rst_{x_{n+1}=0}$, the simplified formula when $x_{n+1}$ is set to false.
     \end{itemize}
+Since $F$ is unsatisfiable, both $F\rst_{x_{n+1}=1}$ and $F\rst_{x_{n+1}=0}$ must also be unsatisfiable.
+By the induction hypothesis, there exist resolution refutations for both. We can \emph{glue} these refutations into one, as is shown in the Gluing Lemma below, eventually leading to the empty clause $\square$.
  
   
  
@@ -243,15 +278,15 @@ Since $F$ is unsatisfiable, both $F\rst_{x_{n+1}=1}$ and $F\rst_{x_{n+1}=0}$ mus
 
 \begin{lemma}[The Gluing Lemma]
 \label{lem:glueing-no-width}
-The resolution refutation of $F_{x_i = 0} \vdash \square$ and the resolution refutation of $F_{x_i = 1} \vdash \square$ can be glued together into a refutation of $F$.
+The resolution refutation of $F_{x_i = 0}$ and the resolution refutation of $F_{x_i = 1}$ can be glued together into a refutation of $F$.
 
 \end{lemma}
-This suffices for our proof of completeness theorem above, when we put $i = n+1$.
+This suffices for our proof of the completeness theorem above, when we put $i = n+1$.
 
-\begin{tcolorbox}[colframe=white, colback=blue!5, boxrule=0mm, sharp corners]
+\begin{tcolorbox}[colframe=white, colback=blue!5, boxrule=0mm, sharp corners,breakable]
 \para{Upshot of the argument}
-
-We construct from a refutation of $F\!\rst_{x_i=0}$ a derivation of $x_i$ from $F$. We then use this derivation, namely the clause $x_i$, to ``cut'' (using the resolution rule) all occurrences of $\neg x_i$ from $F$. By cutting $\neg x_i$ from $F$ we are able to obtain  $F\!\rst_{x_i=1}$, because $F\!\rst_{x_i=1}$ contains precisely all clauses $C$ such that $\neg x_i\lor C$ is in $F$ and all clauses $D$ that neither contain $x_i$ nor $\neg x_i$ (clauses $x_i\lor E$ in $F$ are discarded from $F$ when we assign $x_i=1$). By induction hypothesis we know that  $F\!\rst_{x_i=1}$ has a resolution refutation and we are finished.
+We can ignore clauses containing both $x_i$ and $\neg x_i$, since they disappear under both restrictions.
+We construct from a refutation of $F\!\rst_{x_i=0}$ a derivation of $x_i$ from $F$. We then use this derivation, namely the clause $x_i$, to ``cut'' (using the resolution rule) all occurrences of $\neg x_i$ from $F$. By cutting $\neg x_i$ from $F$ we are able to obtain  $F\!\rst_{x_i=1}$, because $F\!\rst_{x_i=1}$ contains precisely all clauses $C$ such that $\neg x_i\lor C$ is in $F$ and $C$ does not contain the variable $x_i$, and all clauses $D$ in $F$ that contain neither $x_i$ nor $\neg x_i$ (clauses $x_i\lor E$ in $F$ are discarded from $F$ when we assign $x_i=1$). By the induction hypothesis we know that  $F\!\rst_{x_i=1}$ has a resolution refutation and we are finished.
 \end{tcolorbox}
 
 
@@ -264,7 +299,7 @@ Assume $F_{x_i = 0} \vdash \square$, meaning that we have a resolution refutatio
 
 We show that we can build a derivation $F \vdash x_i$, meaning a resolution derivation of $x_i$ from $F$.
 We are going to turn the refutation from $F_{x_i = 0}$ to a \emph{derivation} of $x_i$ from $F$.
-  Intuitively, this is done by adding OR of $x_i$ to each clause in the refutation $F_{x_i = 0} \vdash \square$.
+  Intuitively, this is done by adding $\lor x_i$ to each clause in the refutation $F_{x_i = 0} \vdash \square$.
 How do we do this precisely?  
   
 
@@ -315,44 +350,78 @@ Now, when we add $\lor x_i$, we get back to the original clause $D \lor x_i$ in 
  
     \item A clause $D \lor \neg x_i$ in $F_2$ has disappeared in $F_{x_i := 0}$, so it does not appear in $F_{x_i := 0} \vdash \square$.
 
-    \item A clause $D$ in $F_3$ does not contain $x_i$ or $\neg x_i$. When we add $\lor x_i$ to $D$, we get a new clause not in $F$. But we can derive, using a single \textbf{Weakening Rule}, the clause $D \lor x_i$.  
-Hence, in every place $D \lor x_i$ appears, we simply add $D$ and a weakening rule application to derive $D\lor x_i$ to the resolution derivation, which turn it into a legal resolution derivation from $F$.
+    \item A clause $D$ in $F_3$ does not contain $x_i$ or $\neg x_i$. When we add $\lor x_i$ to $D$, we may get a new clause not in $F$. But we can derive, using a single \textbf{Weakening Rule}, the clause $D \lor x_i$.
+Hence, in every place $D$ appears as an initial clause, we simply add $D$ and a weakening rule application to derive $D\lor x_i$ to the resolution derivation, which turns it into a legal resolution derivation from $F$.
 
 \item 
  If in $F_{x_i := 0} \vdash \square$ we used the resolution rule:
     \[
     \frac{A \lor x_j\qquad B\lor \neg x_j}{A \lor B} 
     \]
-    for some variable $x_j \in \{x_1, \dots, x_n\} \setminus \{x_i\}$  
-    (\textit{recall that variable $x_i$ doesn't occur in} $F_{x_i := 0}$),  
+    for some variable $x_j \neq x_i$
+    (\textit{recall that variable $x_i$ doesn't occur in} $F_{x_i := 0}$, so by the note following \Cref{prop:res-restrict} we can get rid of it in the refutation),
     then when adding $\lor x_i$, it turns into a \textbf{legit} resolution rule:
 
     \[
     \frac{
     x_i \lor A \lor x_j \qquad x_i \lor B \lor \neg x_j}{    x_i \lor A \lor B
  }   \]
-
-\item Finally, adding $x_i\lor$ to $\square$ turns it into $x_i$. Which concludes the claim.
+\item If we derived $A\lor \ell$ from $A$ by weakening, we can derive $x_i\lor A\lor \ell$ from $x_i\lor A$ by weakening.
+\item Finally, adding $x_i\lor$ to $\square$ turns it into $x_i$, which concludes the claim.
 \end{enumerate}
  
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{images/second-glueing-illustration.png}
-    \caption{An illustration of the gluing lemma. }
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small,>=stealth,line width=.59pt,
+   deriv/.style={draw=red!47!black,fill=red!3},
+   refut/.style={draw=blue!54!black,fill=blue!4},
+   sidenote/.style={anchor=west,text width=150pt,align=left,inner sep=0pt},
+   leader/.style={draw=black!65,line width=.48pt}]
+  \node[align=center] at (154,0) {\textbf{The full resolution refutation of $F$}\\[2pt]
+    of width $\leq b+w(F)$ (see Section~\ref{sec:sw-resolution})};
+  \draw[leader] (0,-18)--(308,-18);
+  \node at (22,-31) {$F_1$};
+  \node at (61,-31) {$F_3$};
+  \draw[deriv] (4,-39)--(78,-39)--(41,-80)--cycle;
+  \node at (41,-53) {$\pi$};
+  \node (xi) at (41,-88) {$x_i$};
+  \draw[leader,<-] (59,-56)--(145,-56);
+  \node[sidenote] at (154,-55) {$\pi': F_{x_i:=0}\vdash\square$ of width\\
+    $\leq b-1+w(F)$. Add $\lor\,x_i$ to each clause to get $\pi:F\vdash x_i$.};
+  \node at (83,-71) {$F_2$};
+  \node at (128,-71) {$F_3$};
+  \draw[leader] (67,-79)--(144,-79);
+  \node (neg) at (83,-88) {$\neg x_i\lor D$};
+  \node (inv) at (128,-88) {$E$};
+  \node (d) at (62,-120) {$D$};
+  \node (e) at (128,-120) {$E$};
+  \draw[->] (xi)--(d);
+  \draw[->] (neg)--(d);
+  \draw[->] (inv)--(e);
+  \node at (94,-120) {$\ldots$};
+  \draw[leader] (41,-129)--(144,-129);
+  \node at (92,-139) {$F_{x_i:=1}$};
+  \node[sidenote] at (154,-110) {Here we don't need the clauses in $F_1$ which contain $x_i$, since they are absent from $F_{x_i:=1}$.};
+  \draw[refut] (41,-149)--(144,-149)--(92,-188)--cycle;
+  \node at (92,-196) {$\square$};
+  \draw[leader,<-] (101,-165)--(145,-165);
+  \node[sidenote] at (154,-165) {By assumption this is a refutation of $F_{x_i:=1}$ of width $\leq b+w(F)$.};
+\end{tikzpicture}
+    \caption{An illustration of the gluing lemma.}
     \label{fig:gluing-lemma}
 \end{figure}
 
 By the above, we get a resolution derivation $\pi$ of $x_i$ from $F$.
  
 
-- Now, we use this derivation  $F \vdash x_i$ on the clauses of $F$ to get rid (resolve, i.e., use the resolution rule to cut) all the literals $\neg x_i$ in $F$.
+- Now, we use this derivation  $F \vdash x_i$ on the clauses of $F$ to get rid of (resolve, i.e., use the resolution rule to cut) all the literals $\neg x_i$ in $F$.
 
   This is simple: derive $x_i$ from $F$, and then resolve $D \lor \neg x_i$ in $F$ by $x_i$ to get $D$.
 
 - Note that this way we got a derivation of $F_{x_i := 1}$ from $F$.
 
-  This is because $F_{x_i := 1}$ contains precisely all the clauses in $F$ that contain neither $x_i$ nor $\neg x_i$ ($F_3$ above), and the clauses $D$ such that $\neg x_i \lor D$ is in $F$ (i.e., $F_2$ above).  
+  This is because $F_{x_i := 1}$ contains precisely all the clauses in $F$ that contain neither $x_i$ nor $\neg x_i$ ($F_3$ above), and the clauses $D$ such that $\neg x_i \lor D$ is in $F_2$ and $D$ does not contain the variable $x_i$.
   (The clause $ x_i \lor D$ in $F_1$ gets deleted in $F_{x_i := 1}$.)
 \medskip 
  
@@ -367,17 +436,18 @@ By assumption $F_{x_i := 1} \vdash \square$, namely, after we derived $F_{x_i :=
 
 \begin{definition}[Propositional Proof System]
 A propositional proof system is a polynomial-time algorithm $A(\tau, \pi)$ with two inputs:  
-- A tautology $\tau$ (a propositional formula that is satisfied by every assignment) or equivalently an unsatisfiable propositional formula,  
-- Such that:  
+a propositional formula $\tau$ and a string $\pi$ (a purported proof that $\tau$ is a tautology, i.e., a propositional formula that is satisfied by every assignment),
+such that
 \[
-\exists \pi \in \Sigma^* (A(\tau, \pi) = 1) \text{ iff } \tau \text{ is a tautology}.
+\bigl(\exists \pi \in \Sigma^*\ \ A(\tau, \pi) = 1\bigr) \quad\text{iff}\quad \tau \text{ is a tautology}.
 \]
+Equivalently, we could ask for a proof of the unsatisfiability of $\neg\tau$.
 \end{definition}
 
 \textbf{Important note:} $A(\tau, \pi)$ is a poly-time algorithm for checking the \textbf{correctness} of the proof $\pi$ of $\tau$.
 
-- The runtime of $A$ is \textbf{not} polynomially bounded in the size of $\tau$, rather in the size of \textbf{both} $\tau$ and its proof $\pi$!
-- It might happen that some tautologies $\tau$ do not have proofs $\pi$ with size polynomial in $\tau$ in any propositional proof system (that’s open! And would imply $P \neq NP$).
+- The runtime of $A$ need \textbf{not} be polynomially bounded in the size of $\tau$, but is polynomially bounded in the size of \textbf{both} $\tau$ and its proof $\pi$!
+- It might happen that for every propositional proof system and every polynomial $p$, some tautologies $\tau$ do not have proofs $\pi$ of size $\leq p(|\tau|)$ (that's open! And would imply $P \neq NP$).
 
 \textbf{Intuition} behind the definition of propositional proof systems:
 - A "proof" is something that can be \textbf{easily checked} once given.
@@ -405,7 +475,7 @@ Similarly, we consider a \textbf{family} of proofs for $\{\tau_n\}_{n=1}^{\infty
 
 Let $P$ be a propositional proof system.
 
-A \textbf{family} of $P$-proofs $\{\pi_n\}_{n=1}^{\infty}$ of the family of tautologies $\{\tau_n\}_{n=1}^{\infty}$ is a collection of $P$-proofs, such that $\pi_n$ is a $P$-proof of $\tau_n$ for all $n \in \mathbb{N}$ (with $n$ being the number of variables in $\pi_n$ and $\tau_n$).
+A \textbf{family} of $P$-proofs $\{\pi_n\}_{n=1}^{\infty}$ of the family of tautologies $\{\tau_n\}_{n=1}^{\infty}$ is a collection of $P$-proofs, such that $\pi_n$ is a $P$-proof of $\tau_n$ for all $n \in \mathbb{N}$ (with $n$ being the number of variables in $\tau_n$).
 
 \begin{definition}
 A family of tautologies $\{\tau_i\}_{i=1}^{\infty}$ has \textbf{polynomial-size proofs} in a propositional proof system $P$, if there exists a family $\{\pi_i\}_{i=1}^{\infty}$ of proofs, and a constant $c$ such that  
@@ -413,45 +483,47 @@ A family of tautologies $\{\tau_i\}_{i=1}^{\infty}$ has \textbf{polynomial-size 
 |\pi_i| \leq |\tau_i|^c \quad \forall i.
 \]
 
-A propositional proof system $P$ is \textbf{poly-bounded} iff \textbf{any} family of tautologies $\{\tau_i\}_{i=1}^{\infty}$ has polynomial-size proofs.
+A propositional proof system $P$ is \textbf{poly-bounded} iff \textbf{any} family of tautologies $\{\tau_i\}_{i=1}^{\infty}$ has polynomial-size proofs in $P$ with \emph{the same} constant $c$ for all families.
 \end{definition}
 
-\textbf{Note:} We sometimes restrict TAUT to the set of tautological DNFs; or (possibly) equivalently, the set of \textbf{UNSAT} CNFs.
+\textbf{Note:} We sometimes restrict TAUT to the set of tautological DNFs or, equivalently, by negating the formulas, consider the set of \textbf{UNSAT} CNFs.
 
 \begin{theorem}[Cook-Reckhow '79]
 There is a poly-bounded propositional proof system \textbf{iff} $\mathsf{NP} = \mathsf{coNP}$.
 \end{theorem}
 
 \begin{proof}
-If there is a Turing machine $A \in \mathsf{PTIME}$ and a constant $c$ such that for all propositional formulas $\tau$,
+If there is a poly-bounded propositional proof system, then there is a Turing machine $A \in \mathsf{PTIME}$ and a constant $c$ such that for all propositional formulas $\tau$,
 
 \[
-\exists \pi \text{ with } |\pi| \leq |\tau|^c, \quad A(\tau, \pi) = 1 \iff \tau \in \mathsf{TAUT}
+\bigl(\exists \pi\ (|\pi| \leq |\tau|^c \land A(\tau, \pi) = 1)\bigr) \iff \tau \in \mathsf{TAUT}.
 \]
 
-then by the definition of the class $\mathsf{NP}$, we get $\mathsf{TAUT} \in \mathsf{NP}$.
+Thus, by the definition of the class $\mathsf{NP}$, we get $\mathsf{TAUT} \in \mathsf{NP}$.
 
-Since $\mathsf{TAUT}$ is $\mathsf{coNP}$-complete, every problem in $\mathsf{coNP}$ can be reduced to $\mathsf{TAUT}$, and thus, by $(*)$ it can be reduced to $\mathsf{SAT}$. Namely, $\mathsf{coNP} \subseteq \mathsf{NP}$.
+Since $\mathsf{TAUT}$ is $\mathsf{coNP}$-complete, every problem in $\mathsf{coNP}$ can be reduced to $\mathsf{TAUT}$, and thus, by the $\mathsf{NP}$-completeness of $\mathsf{SAT}$, it can be reduced to $\mathsf{SAT}$. Namely, $\mathsf{coNP} \subseteq \mathsf{NP}$.
 
 This also means that $\mathsf{NP} \subseteq \mathsf{coNP}$:
 
 \[
-L \in \mathsf{NP} \Rightarrow L \in \mathsf{coNP} \subseteq \mathsf{NP} \Rightarrow L \in \mathsf{NP} \Rightarrow L \in \mathsf{coNP}.
+L \in \mathsf{NP} \ \Rightarrow\ \bar L \in \mathsf{coNP}
+\ \Rightarrow\ \bar L \in \mathsf{NP} \ \Rightarrow\ L \in \mathsf{coNP}.
 \]
 
 Hence, $\mathsf{NP} = \mathsf{coNP}$.
+
+Conversely, assume $\mathsf{NP}=\mathsf{coNP}$. Then $\mathsf{TAUT}\in\mathsf{NP}$. What should our proof system be? Simply take as the proof $\pi$ of $\tau$ the polynomial-size witness for $\tau\in\mathsf{TAUT}$, and as $A$ the polynomial-time verifier for this language. We let $A$ reject any string longer than the polynomial bound on the witness. Every tautology has a short proof, and no formula that is not a tautology has a proof. So $A$ is a poly-bounded propositional proof system.
 \end{proof}
 
 
 
-\textbf{Observe:} Resolution is a propositional proof system under the abstract definition above, because the poly-time verifier $A(\tau, \pi)$ can be thought to simply check that $\pi$ is a correct resolution refutation of $\tau$.
+\textbf{Observe:} Resolution is a propositional proof system for tautological DNFs under the abstract definition above, because the poly-time verifier $A(\tau, \pi)$ can be thought to simply check that $\pi$ is a correct resolution refutation of the CNF $\neg\tau$.
 
 \textbf{Comment:} Different propositional proof systems could be thought of as different verification algorithms $A$.
 
+\section{Size-Width Relations for Resolution}\label{sec:sw-resolution}
 
-\section{Size-Width Relations for Resolution}
-
- We show here that the existence of short resolution refutations for a CNF formulas means that there is a resolution refutation of this formula that has small width, namely a refutation in which each clause has small amount of literals. This enables to lower bound the size of resolution refutations via lower bounding the width of resolution refutations  (since, a short refutation would imply a small width refutation, contradicting the width lower bound).
+ We show here that the existence of short resolution refutations for a CNF formula means that there is a resolution refutation of this formula that has small width, namely a refutation in which each clause has a small number of literals. This enables us to lower bound the size of resolution refutations via lower bounding the width of resolution refutations  (since a short refutation would imply a small width refutation, contradicting the width lower bound).
 
 \subsection*{Notations:}
 \begin{enumerate}
@@ -467,20 +539,20 @@ Hence, $\mathsf{NP} = \mathsf{coNP}$.
 \begin{tcolorbox}[colframe=white, colback=blue!4, boxrule=0mm, sharp corners]
 \begin{theorem}[Tree-like Resolution Size-Width Tradeoffs]
 \label{thm:tree-like-sw}
-Let $F$ be an unsatisfiable CNF with $n$ variables. Then, $S_T(F \vdash \square) \geq 2^{(w(F \vdash \square) - w(F))}$
+Let $F$ be an unsatisfiable CNF with $n$ variables. Then, $S_T(F \vdash \square) \geq 2^{(w(F \vdash \square) - w(F))}$.
 % $S(F \vdash \square) \geq 2^{\Omega\left(\frac{(W(F %\vdash \square) - w(F))^2}{n}\right)}$
 \end{theorem}
 \end{tcolorbox}
 
 
 % ==============================================
-\subsection{Proof of \Cref{thm:tree-like-sw}}
+\subsection{Proof of \texorpdfstring{\Cref{thm:tree-like-sw}}{the tree-like size-width tradeoff}}
 % ==============================================
 
 
 
 \noindent \textbf{Upshot of the argument}:
-The idea is to  recurse by partitioning the tree-like refutation into two \emph{disjoint} sub-refutations, of which one is at most $s/2$. Thus, we partition the derivation of $\Box$ into two disjoint parts, the first deriving $x_i$ and the second $\neg x_i$, for some $i$ (note this must always occur in a refutation: it would always end with this resolution rule application, except for the trivial case in which  the CNF formula already contain the empty clause). Since one of these derivations is of size at most $s/2$ we can now use induction on the logarithm of $s$: if we denote $b=\log s$ then $\log\ s/2 =b-1$. 
+The idea is to  recurse by partitioning the tree-like refutation of size $s$ into two \emph{disjoint} sub-derivations, of which one is of size at most $s/2$. Thus, we partition the derivation of $\Box$, except for its last line, into two disjoint parts, the first deriving $x_i$ and the second $\neg x_i$, for some $i$ (note this must always occur in a refutation: it would always end with this resolution rule application, except for the trivial case in which  the CNF formula already contains the empty clause). Since one of these derivations is of size at most $s/2$ we can now use induction on the logarithm of $s$: if we denote $b=\log s$ then $\log (s/2) =b-1$.
 \bigskip 
 
 
@@ -490,17 +562,17 @@ We prove that:
 w(F \vdash \square) \leq \log_2(S_T(F \vdash \square)) + w(F).
 \end{equation}
 
-Let $b \in \mathbb{Z}$ be the minimal value such that $S_T(F \vdash \square) \leq 2^b$.  
-Proceed by \emph{double} induction on the number of variables $n$ \emph{and} $b$.
+Let $b \in \mathbb{R}$ be the minimal value such that $S_T(F \vdash \square) \leq 2^b$. Thus, $b=\log_2(S_T(F\vdash\square))$.
+Proceed by \emph{double} induction on the number of variables $n$ \emph{and} $b$. More precisely, we prove that if $S_T(F\vdash\square)\leq 2^b$, then $w(F\vdash\square)\leq b+w(F)$, for every $b\geq 0$. Since we decrease $b$ by at least one, the induction on $b$ is really on $\lfloor b\rfloor$.
 
 \textbf{Base case 1:}  
- $b = 0$. Thus, $S_T(F \vdash \square) \leq 2^0 = 1$. So the refutation is just $\square$.  
+ $0\leq b<1$. Thus, $S_T(F \vdash \square) \leq 2^b<2$. So the refutation is just $\square$. This also takes care of the case $\square\in F$ for any $b$, and in particular of $n=0$.
 Noting that the width of $\square$ is 0, we get    
 \[
 w(F \vdash \square) = 0 \leq \log_2(1) + w(F).
 \]
 
-\textbf{Base case 2:} If $n = 1$, then the only possible refutation is:
+\textbf{Base case 2:} If $n = 1$ and $\square\notin F$, then $F$ must contain both $x_1$ and $\neg x_1$. A shortest refutation is:
 
 \[
 \begin{array}{c}
@@ -509,17 +581,27 @@ w(F \vdash \square) = 0 \leq \log_2(1) + w(F).
     \square
 \end{array}~,
 \]
-and so $w(F) = 1$ and the size of the refutation is 3, hence  
+and so $w(F) \geq 1$ and the size of the refutation is 3, hence
 \[
-w(F \vdash \square) = 1  \leq \log_2(3) + 1.
+w(F \vdash \square) = 1  \leq \log_2(3) + w(F).
 \]
 
 \textbf{Induction step:}  
-We assume that  \Cref{eq:gluing-lemma-1-to-prove} holds for $b-1$ and $n-1$ and prove it for $b$ and $n$.
+We assume that the above bound holds for $b-1$ and $b$ and at most $n-1$ variables, and prove it for $b$ and $n$.
 
-Consider a tree-like refutation of $F$ whose size is at most $2^b$. As mentioned before, every (non trivial) refutation must end with the following rule application, for some variables $x_i$:
+Consider a shortest tree-like refutation of $F$ whose size is at most $2^b$. As mentioned before, every non-trivial refutation must end with the following rule application, for some variable $x_i$ (by \Cref{prop:res-restrict} we may assume that only variables of $F$ occur in the refutation):
 
-\includegraphics[width=0.2\textwidth]{images/image016.png}
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.55pt,>=stealth]
+  \foreach \x/\t/\u in {-39/\Gamma/x_i,39/\Delta/{\neg x_i}}{
+    \draw[fill=black!5] (\x-29,53)--(\x+29,53)--(\x,25)--cycle;
+    \draw[black!65,dashed,line width=.45pt] (\x-22,50)--(\x+22,50)--(\x,29)--cycle;
+    \node at (\x,43) {$\t$};
+    \node at (\x,17) {$\u$};
+    \draw[->] (\x,10)--(\x/6,-6);}
+  \node at (0,-11) {$\square$};
+\end{tikzpicture}
+\end{center}
 
 % \[
 % \begin{array}{c}
@@ -529,35 +611,35 @@ Consider a tree-like refutation of $F$ whose size is at most $2^b$. As mentioned
 % \end{array}
 % \]
 
-Without loss of generality, we assume that $\Gamma$ on the left is of size $\leq 2^{b-1}$ (as it is impossible that both sides are larger than $2^{b-1}$). Then, by induction hypothesis (on $b$):
+Without loss of generality, we assume that $\Gamma$ on the left is of size $\leq 2^{b-1}$ (as it is impossible that both sides are larger than $2^{b-1}$). Assigning $x_i:=0$ in $\Gamma$ turns $x_i$ into $\square$. Thus by \Cref{prop:res-restrict} we get a tree-like refutation of $F|_{x_i:=0}$ of size at most $2^{b-1}$. Then, by the induction hypothesis (on $b$):
 \[
-w(F|_{x_i := 0} \vdash \square) \leq \log_2(S_T(F|_{x_i := 0} \vdash \square)) + w(F) = b - 1 + w(F).
+w(F|_{x_i := 0} \vdash \square) \leq \log_2(S_T(F|_{x_i := 0} \vdash \square)) + w(F) \leq b - 1 + w(F).
 \]
 
-And by induction on $n$:
+Assigning $x_i:=1$ in $\Delta$ turns $\neg x_i$ into $\square$, giving a tree-like refutation of $F_{x_i:=1}$ of size at most $2^b$. And by induction on $n$:
 
 \[
 w(F_{x_i := 1} \vdash \square) \leq \log_2(S_T(F_{x_i := 1} \vdash \square)) + w(F) \leq b+w(F).
 \]
 
-It suffices now to glue the two proofs together in a way that preserved small width.
-This is shown below via inspecting that the gluing lemma we proved in \Cref{lem:glueing-no-width} indeed preserves small width.
+It suffices now to glue the two proofs together in a way that preserves small width.
+This is shown below by checking that the gluing lemma we proved in \Cref{lem:glueing-no-width} indeed preserves small width.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection{The Gluing Lemma Preserves Small Width}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-The following gluing lemma is identical to the gluing lemma above, only that we inspect every step and observe that the depth in each step does not increase above $b$, when we glue together a $(b-1)$-width refutation  with a $b$-width  refutation.
+The following gluing lemma is identical to the gluing lemma above, only that we inspect every step and observe that the width in each step does not increase above $b+w(F)$, when we glue together a $(b-1+w(F))$-width refutation  with a $(b+w(F))$-width  refutation.
 
-\begin{lemma}
-The refutation $F_{x_i := 0} \vdash \square$ of width $b - 1 + w(F)$  
-and the refutation $F_{x_i := 1} \vdash \square$ of width $b + w(F)$  
-can be glued into a refutation of $F$ with width $b + w(F)$.
+\begin{lemma}\label{lem:gluing-width}
+Let $b\geq 1$. The refutation $F_{x_i := 0} \vdash \square$ of width at most $b - 1 + w(F)$
+and the refutation $F_{x_i := 1} \vdash \square$ of width at most $b + w(F)$
+can be glued into a refutation of $F$ with width at most $b + w(F)$.
 \end{lemma}
 
 \begin{proof}
-We start with the following claim that is identical to the claim above, only that we make sure the width  is preserved at most $b$.
+We start with the following claim that is identical to the claim above, only that we make sure the width  is at most $b+w(F)$.
 \begin{claim}
- $\leq b - 1 + w(F)$. Then, $F \vdash_{b + w(F)} x_i$, meaning there is a resolution derivation of $x_i$ from $F$ of width $\leq b + w(F)$.
+Suppose $w(F_{x_i := 0}\vdash\square)\leq b - 1 + w(F)$. Then, $F \vdash_{b + w(F)} x_i$, meaning there is a resolution derivation of $x_i$ from $F$ of width $\leq b + w(F)$.
 
 \end{claim}
 
@@ -565,12 +647,12 @@ We start with the following claim that is identical to the claim above, only tha
 By inspection of the claim in the proof of \Cref{lem:glueing-no-width}.
 
 
-Consider $F_{x_i := 0} \vdash \square$. By assumption, it has width $b - 1 + w(F)$.
+Consider $F_{x_i := 0} \vdash \square$. By assumption, it has width at most $b - 1 + w(F)$. By \Cref{prop:res-restrict}, we can assume it uses only variables of $F_{x_i:=0}$.
 
-- We are going to turn this refutation from $F_{x_i := 0}$ into a \textbf{derivation} of $x_i$ from $F$ of width $b + w(F)$ (i.e., we add one to the width).  
+We are going to turn this refutation from $F_{x_i := 0}$ into a \textbf{derivation} of $x_i$ from $F$ of width at most $b + w(F)$ (i.e., we add at most one to the width).
   This is done by, roughly, adding $\lor x_i$ to each clause in the refutation of $F_{x_i := 0} \vdash \square$.
 
- Consider three types of clauses in $F$:
+As above, set aside clauses containing both $x_i$ and $\neg x_i$ (they disappear under both assignments). Consider the remaining three types of clauses in $F$:
 
   \begin{enumerate}
       \item \textbf{Clauses containing literal $x_i$:}  
@@ -578,15 +660,15 @@ Consider $F_{x_i := 0} \vdash \square$. By assumption, it has width $b - 1 + w(F
       
       \item \textbf{Clauses containing literal $\neg x_i$:}  
       We denote this set of clauses by $F_2$.  
-      ($F_1$ is disjoint from $F_2$, because we assume we do not have clauses of the form $C \lor x_i \lor \neg x_i$, since such clauses can be removed without increasing the size.)
+      ($F_1$ is disjoint from $F_2$, because we have set aside the clauses of the form $C \lor x_i \lor \neg x_i$.)
 
       \item \textbf{Clauses without $x_i$ and without $\neg x_i$:}  
       We denote this set of clauses by $F_3$.
   \end{enumerate}
  
 
-Now consider what happens to $F = F_1 \cup F_2 \cup F_3$  
-when we assign $x_i := 0$ in $F_{x_i := 0}$:
+Now consider what happens to $F_1,F_2,F_3$
+when we assign $x_i := 0$ in $F$:
 
 \begin{enumerate}
     \item A clause in $F_1$ looks like $x_i \lor D$.  
@@ -607,11 +689,11 @@ to
 \[
 F \vdash_{b + w(F)} x_i
 \]  
-(i.e., a derivation of the clause $x_i$ from $F$, of width $b + w(F)$), as we explain below.
+(i.e., a derivation of the clause $x_i$ from $F$, of width at most $b + w(F)$), as we explain below.
 \begin{enumerate}
     \item Since we add one variable to each clause, the width is indeed $\leq b + w(F)$.
     
-    \item A clause $D$ in $F_{x_i := 0}$ was the clause $D \lor x_i$ in $F$,  
+    \item A clause $D$ in $F_{x_i := 0}$ coming from $F_1$ was the clause $D \lor x_i$ in $F$,
     which, when assigning $x_i = 0$, turned into $D$.  
     Now, when we add $\lor x_i$, we get back to the original clause $D \lor x_i$ in $F$.
 
@@ -619,10 +701,11 @@ F \vdash_{b + w(F)} x_i
     so it does not appear in $F_{x_i := 0} \vdash \square$.
 
     \item A clause $D$ in $F_3$ does not contain $x_i$ or $\neg x_i$.  
-    When we add $\lor x_i$ to $D$, we get a new clause not in $F$.  
+    When we add $\lor x_i$ to $D$, we may get a new clause not in $F$.
     But we can derive, using a single \textbf{weakening rule}, the clause $D \lor x_i$.  
-    Hence, in every place $D \lor x_i$ appears, we simply add $D$ to the resolution derivation,  
+    Hence, in every place we use $D$ as an initial clause, we simply add $D$ to the resolution derivation,
     which turns it into a legal resolution derivation from $F$.
+    \item If we used weakening to derive $A\lor \ell$ from $A$, we now derive $x_i\lor A\lor \ell$ from $x_i\lor A$ by weakening.
 \end{enumerate}
 
 \textbf{ }
@@ -644,25 +727,25 @@ This concludes the claim.
 \end{proof}
 
 By the claim, we obtain a resolution derivation $\pi$ of $x_i$ from $F$  
-of width $b + w(F)$.
-Now, we use $F \vdash_{b + w(F)} x_i$ on the clauses of $F$ to get rid (resolve)  
-all the literals $\neg x_i$ in $F$.  
+of width at most $b + w(F)$.
+Now, we use $F \vdash_{b + w(F)} x_i$ on the clauses of $F$ to get rid of (resolve)
+all the literals $\neg x_i$ in $F_2$.
 This is simple: derive $x_i$ from $F$, and then resolve $D \lor \neg x_i$ in $F$  
 by $x_i$ to get $D$.
-Note that this way we get a derivation of $F_{x_i := 1}$ from $F$, of width $b + w(F)$.  
+Note that this way we get a derivation of $F_{x_i := 1}$ from $F$, of width at most $b + w(F)$.
 This is because $F_{x_i := 1}$ contains precisely all the clauses in $F$ that  
 contain neither $x_i$ nor $\neg x_i$ ($F_3$ above), and the clauses $D$  
-such that $x_i \lor D$ is in $F$ (i.e., $F_2$ above).  
+such that $\neg x_i \lor D$ is in $F_2$ above.
 (The clause $x_i \lor D$ in $F$ gets deleted in $F_{x_i := 1}$.)
 
 By assumption,  
 \[
 F_{x_i := 1} \vdash_{b + w(F)} \square,
 \]
-namely, after we derived $F_{x_i := 1}$ from $F$ with a resolution derivation of width $b + w(F)$,  
+namely, after we derived $F_{x_i := 1}$ from $F$ with a resolution derivation of width at most $b + w(F)$,
 we derive $\square$, and finish the proof of the lemma.
 \end{proof}
-
+\noindent Hence, $w(F\vdash\square)\leq b+w(F)$, concluding the proof of \Cref{thm:tree-like-sw}.
 
  
 %%%%%%%%%%%%%%%%%%%%%%%%%% Glueing Lemma end of Proof
@@ -718,9 +801,9 @@ we derive $\square$, and finish the proof of the lemma.
 
 
 \begin{tcolorbox}[colframe=white, colback=blue!4, boxrule=0mm, sharp corners]
-\begin{theorem}[DAG-like Resolution refutation size-width tradeoff~\cite{BSW99}]
-Let $F$ be a CNF with $n$ variables and width $w(F) = k$.
-Then,  
+\begin{theorem}[DAG-like Resolution refutation size-width tradeoff~\cite{BSW99}]\label{thm:dag-like-sw}
+Let $F$ be an unsatisfiable CNF with $n\geq 1$ variables and width $w(F) = k$.
+If $w(F\vdash\square)\geq w(F)$, then
 $$
 S(F \vdash \square) \geq 
     2^{
@@ -743,57 +826,58 @@ It is sufficient to show that
 \[
 w(F \vdash 0) \leq O\left(\sqrt{n \log(\text{SIZE}_{\text{DAG}}(F \vdash 0))}\right) + k.
 \]
+Here $0$ denotes $\square$ and $\text{SIZE}_{\text{DAG}}(F\vdash 0)=S(F\vdash\square)$. We use $w(F\vdash\square)\geq k$ when we subtract $k$ and square both sides.
 
-
- Assume that $\pi$ is the minimal resolution refutation of $F$. Let $|\pi| = s$.
+ Assume that $\pi$ is a minimal resolution refutation of $F$. Let $|\pi| = s$. By \Cref{prop:res-restrict} we may assume that $\pi$ uses only the $n$ variables of $F$.
 
 If $s = 1$, then $\square \in F$ and we are  done. We can thus assume  $s > 1$.
 \bigskip
 
 \begin{tcolorbox}[colframe=white, colback=red!5, boxrule=0mm, sharp corners,breakable]
 \noindent \textbf{Upshot of the argument}:
-The idea is to do something similar to the tree-like case above, only that here we cannot recurse by partitioning the tree-like refutation into two \emph{disjoint} sub-refutations, of which one is at most $s/2$: the tree-likeness of the refutation before enabled us to partition the derivation of $\Box$ into two disjoint parts, the first deriving $x_i$ and the second $\neg x_i$, for some $i$. But for a DAG-like refutation there is no guarantee that the these two derivations are disjoint. The solution is to go by induction on the logarithm $b$ of the number of wide clauses, where the base of the logarithm is a number denoted $a$---this $a$ is the factor we are guaranteed to be able to shave off from the number of wide clauses in each induction step. Hence, in $b$ steps we reach the base case of the induction in which the number of wide clauses is zero. Specifically, in each step of the induction we pick the most popular literal within the set of wide clauses, which occurs in at least a $\delta$ fraction of wide clauses. Once we set this literal to 0 or 1, at most $(1-\delta)$ fraction of wide clauses remain. If we set $a=1/(1-\delta)$, it means that in each induction step we multiply the number of wide clauses by $(1-\delta)$ (namely, getting a $(1-\delta)$ fraction of them) means that we shaved off a factor of $a$ for this number. 
+The idea is to do something similar to the tree-like case above, only that here we cannot recurse by partitioning the DAG-like refutation into two \emph{disjoint} sub-derivations, of which one is of size at most $s/2$: the tree-likeness of the refutation before enabled us to partition the derivation of $\Box$, except for its last line, into two disjoint parts, the first deriving $x_i$ and the second $\neg x_i$, for some $i$. But for a DAG-like refutation there is no guarantee that these two derivations are disjoint. The solution is to go by induction on the logarithm $b$ (rounded as explained below) of the number of wide clauses, where the base of the logarithm is a number denoted $a$---this $a$ is the factor we are guaranteed to be able to shave off from the number of wide clauses in one of the two restrictions in each induction step. Hence, after $b$ such decreases we reach the base case of the induction in which the number of wide clauses is zero. Specifically, in each step of the induction we pick the most popular literal within the set of wide clauses, which occurs in at least a $\delta$ fraction of wide clauses. Once we set this literal to 1, at most a $(1-\delta)$ fraction of wide clauses remains. If we set $a=1/(1-\delta)$, it means that in this restriction we multiply the number of wide clauses by at most $(1-\delta)$ (namely, getting at most a $(1-\delta)$ fraction of them), i.e., we shaved off a factor of at least $a$ from this number. Setting the literal to 0 need not decrease the number of wide clauses, but decreases the number of variables.
 \end{tcolorbox}
 \bigskip
 
-Let $\pi^*$ be the set of \textit{wide} clauses in $\pi$, meaning that they have more than $d$ literals, for  
+Let $\pi^*$ be the set of \textit{wide} clauses in $\pi$, counting occurrences, meaning that they have more than $d$ literals, for
 $$
-    \text{ } d = \sqrt{2n \log s} 
+    \text{ } d = \sqrt{2n \log s}.
 $$
-  and let 
+If $d\geq 2n$ we are done, since a clause on $n$ variables has at most $2n$ different literals. So assume that $d<2n$ and let
     \[
-    a = \frac{1}{\left(1 - \frac{d}{2n} \right)}.
+    a = \frac{1}{\left(1 - \frac{d}{2n} \right)},\qquad\delta=\frac{d}{2n}.
     \]
-This  $d$ is chosen as to optimise the parameters. Let $b$ be the minimal integer such that $|\pi^*| \leq a^b$.
-We prove by (double) induction on $b$ and $n$ that  
+This  $d$ is chosen so as to optimise the parameters. Let $b$ be the minimal non-negative integer such that $|\pi^*| < a^b$.
+We prove by (double) induction on $b$ and the number $m$ of remaining variables that
     \[
     w(F \vdash 0) \leq d + b + k
     \]
     which concludes the proof by the computations below.
 
-\Base  If $b = 0$, then $|\pi^*| < a^0 = 1$, hence the number of clauses of width at least $d$ is zero, i.e., $w(F\vdash\Box)<d$, and we are done.
- If $n = 1$, then $F$ is either the empty clause, or contains the literals $x_1$ and $\neg x_i$. Thus $k=$ or $k=1$, and  $w(F \vdash 0) \le k$ and we are done.
+In the induction we keep $n,d,a,k$ fixed and allow $F$ to be any CNF of width at most $k$ with a refutation $\pi$ such that $|\pi^*|<a^b$. Here $F$ and $\pi$ together use $m\leq n$ variables. We start with $m=n$.
+\Base  If $b = 0$, then $|\pi^*| < a^0 = 1$, hence the number of clauses of width more than $d$ is zero, i.e., $w(F\vdash\Box)\leq d$, and we are done.
+ If $m \leq 1$, then $F$ either contains the empty clause, or contains the unit clauses $x_1$ and $\neg x_1$. Thus  $w(F \vdash 0) \le k$ and we are done.
 
-\induction By an \textit{averaging} argument:  What is the average number a literal, out of the $2n$ literals, occurs in the set $\pi^*$ of wide clauses? Every wide clause has $> d$ literals, and there are $|\pi^*|$ such clauses, so the answer is more than  $\frac{|\pi^*|\cd d}{2n}$. Since, each given literal occurs at most once in a clause, it means that this average number is also the average number of clauses in which each literal occurs. Therefore, there \emph{exists} at least one literal that occurs in $\ge \frac{|\pi^*|\cd d}{2n}$ many clauses. 
-Without loss of generality assume that this is a \emph{positive} literal $x_i$.
+\induction If $|\pi^*|=0$ we are done. Otherwise we use an \textit{averaging} argument:  What is the average number of times a literal, out of the original $2n$ literals, occurs in the set $\pi^*$ of wide clauses? Every wide clause has $> d$ literals, and there are $|\pi^*|$ such clauses, so the answer is more than  $\frac{|\pi^*|\cd d}{2n}$. Since each given literal occurs at most once in a clause, it means that this average number is also the average number of wide clauses in which a literal occurs. Therefore, there \emph{exists} at least one literal that occurs in $\ge \frac{|\pi^*|\cd d}{2n}$ many wide clauses.
+Without loss of generality assume that this is a \emph{negative} literal $\neg x_i$ (otherwise interchange $x_i$ and $\neg x_i$ throughout).
     
-\textit{Eliminate} this literal by setting $x_i = 0$. We get a refutation $\pi\rst_{x_i = 0}$ of $F\rst_{x_i = 0}$ such that:
+\textit{Eliminate} this literal by setting $x_i = 0$. All clauses containing $\neg x_i$ thus disappear. By \Cref{prop:res-restrict}, we get a refutation $\pi\rst_{x_i = 0}$ of $F\rst_{x_i = 0}$ in which the number of wide clauses is at most
     \[
-    \left|\pi^*\!\!\rst_{x_i = 0}\right| < (a^b) \left( 1 - \frac{d}{2n} \right) = \left( \frac{a^b}{a} \right) = a^{b-1}.
+    |\pi^*| \left(1-\frac{d}{2n}\right) < (a^b) \left( 1 - \frac{d}{2n} \right) = \left( \frac{a^b}{a} \right) = a^{b-1}.
     \]
-
+Indeed, every remaining clause is a subclause of the corresponding clause in $\pi$.
     \begin{enumerate}
-        \item By the induction hypothesis, we thus get
+        \item By the induction hypothesis (on $b$), we thus get
         \[
         w(F\rst_{x_i = 0} \vdash 0) \leq d + b + k - 1.
         \]
-        \item By the induction hypothesis, we also have
+        \item Setting $x_i=1$ leaves at most $|\pi^*|<a^b$ wide clauses and at most $m-1$ variables. By the induction hypothesis (on $m$), we also have
         \[
         w(F\rst_{x_i = 1} \vdash 0) \leq d + b + k.
         \]
     \end{enumerate}
 
-    Using the gluing lemma, 1 and 2 above imply 
+    By the gluing lemma (\Cref{lem:gluing-width}, with $d+b+k-w(F)$ in place of $b$), 1 and 2 above imply
     $w(F \vdash 0) \leq d + b + k$.
 
 
@@ -804,9 +888,9 @@ It remains to prove the following:
     \[
     d + b + k \leq O\left(\sqrt{n \log s}\right) + k, \quad \text{for } d = \sqrt{2n \log s}.
     \]
-Since $|\pi^*|\le|\pi|$ we have
+If $b=0$ we are done. Otherwise, by the minimality of $b$ for the original refutation and since $|\pi^*|\le|\pi|$ we have
     \[
-    a^b \le s \Rightarrow b \le \log_{a} s = 
+    a^{b-1}\le s \Rightarrow b \le 1+\log_{a} s = 1+
     \log_{
         \left(
             \frac{1}{1-\frac{d}{2n}}
@@ -815,7 +899,7 @@ Since $|\pi^*|\le|\pi|$ we have
     \]
     from which we get:
     \[
-    d + b + k \le d + \log_{\left(\frac{1}{1 - \frac{d}{2n}}\right)}s + k.
+    d + b + k \le d + 1 + \log_{\left(\frac{1}{1 - \frac{d}{2n}}\right)}s + k.
     \]
     We use the following simple approximation for $0<\varepsilon<1$:
     \[
@@ -823,22 +907,22 @@ Since $|\pi^*|\le|\pi|$ we have
     \]
     to get that $d+b+k$
     \[
-    \leq d + \log_{\left(1 + \frac{d}{2n} \right)} s + k.
+    \leq d + 1 + \log_{\left(1 + \frac{d}{2n} \right)} s + k.
     \]
-We use another simple approximation:
+We use another simple approximation for $x\geq 1$:
 \[
- \quad \log_{1+\varepsilon} x \ge 2\cd \frac{1}{\varepsilon} \log x,
+ \quad \log_{1+\varepsilon} x = \frac{\log x}{\log(1+\varepsilon)} \leq \frac{1}{\varepsilon} \log x,
     \]
-(where we use ``$\log x$'' to mean logarithm in the base 2) to get
+(where we use ``$\log x$'' to mean logarithm in base 2). Indeed, by concavity, $\log(1+\varepsilon)\geq (1-\varepsilon)\log 1+\varepsilon\log 2=\varepsilon$. Taking $\varepsilon=d/(2n)$, we get
     \[
-    \leq d + O\left(\frac{2n \log s}{d} \right) + k.
+    d+b+k\leq d +1+ O\left(\frac{2n \log s}{d} \right) + k.
     \]
     Substituting $d = \sqrt{2n \log s}$, we have:
     \begin{align*}
-    &= \sqrt{2n \log s} + O \left(\frac{2n \log s}{\sqrt{2n \log s}}\right) + k\\
+    d+b+k &\leq \sqrt{2n \log s} + 1+O \left(\frac{2n \log s}{\sqrt{2n \log s}}\right) + k\\
        & = O\left(\sqrt{n \log s} \right) + k.
     \end{align*}
-       \mbox{}
+
 \end{proof}
 
 \newcommand{\commentout}[1]{}
@@ -1149,8 +1233,192 @@ Thus, the inequality holds for **constant \( c = 2 \)**. This proof **only used 
 
 
 % -----------------------------
-% Feasible Interpolation for Resolution Refutations
+% Resolution Lower Bounds for the Binary Pigeonhole Principle
 % -----------------------------
+
+% Based on the course handout Resolution_width_lower bounds for BPHP-24-25.pdf, pp. 1--3.
+\section{Resolution Lower Bounds for the Binary Pigeonhole Principle}
+\label{sec:bphp}
+
+We now have two size-width tradeoffs. How do we use them to prove a lower bound on the size of a resolution refutation? We shall see an example.
+
+\subsection{The binary pigeonhole principle}
+
+Suppose we have $m$ pigeons and $2^\ell$ holes, where $\ell\geq 1$ and $m>2^\ell$. Can we put each pigeon in a hole, so that no two pigeons are put in the same hole? Of course not! We want to write the statement that we \emph{can} do this as a CNF, and show that it is hard to refute in resolution.
+
+Why \emph{binary}? We name the holes by all the binary strings of length $\ell$. For instance, if $\ell=2$ the holes are $00,01,10,11$. For each pigeon $i\in[m]$ we have $\ell$ variables
+\[
+ x_{i,1},x_{i,2},\ldots,x_{i,\ell}
+\]
+standing for the bits of the hole of pigeon $i$. We denote this string of variables by $x_i$. Notice that we do not need a clause saying that pigeon $i$ is put in \emph{some} hole. Indeed, every $0$-$1$ assignment to these $\ell$ variables already gives us a hole!
+
+How do we write that pigeon $i$ is \emph{not} put in hole $h$? For example, for $h=01$ we write
+\[
+ x_{i,1}\lor\neg x_{i,2}.
+\]
+This clause is false precisely when $x_{i,1}=0$ and $x_{i,2}=1$, namely, when pigeon $i$ is put in hole $01$.
+
+In general, write $x^1$ for the literal $x$ and $x^0$ for the literal $\neg x$. For $h=h_1\ldots h_\ell\in\{0,1\}^\ell$ denote by $x_i\neq h$ the clause
+\[
+ x_{i,1}^{1-h_1}\lor x_{i,2}^{1-h_2}\lor\cdots\lor x_{i,\ell}^{1-h_\ell}.
+\]
+In other words, at least one bit of $x_i$ differs from the corresponding bit of $h$.
+
+\par\ifdim\pagetotal>.61\textheight\newpage\fi
+\begin{tcolorbox}[colframe=white, colback=red!5, boxrule=0mm, sharp corners]
+\begin{definition}[Negation of the binary pigeonhole principle]
+The CNF $\neg\mathrm{BPHP}^{m}_{2^\ell}$ consists of the clauses
+\[
+ (x_i\neq h)\lor(x_{i'}\neq h),
+ \qquad 1\leq i<i'\leq m,\quad h\in\{0,1\}^\ell .
+\]
+\end{definition}
+\end{tcolorbox}
+Namely, for every two distinct pigeons $i,i'$ and every hole $h$, at least one of the two pigeons is not put in $h$. For instance, the clause for pigeons 1 and 2 and hole $01$ is
+\[
+ x_{1,1}\lor\neg x_{1,2}\lor x_{2,1}\lor\neg x_{2,2}.
+\]
+Thus, we have $m\ell$ variables and $\binom{m}{2}2^\ell$ clauses, each of width $2\ell$.
+
+\subsection{A width lower bound}
+
+A clause of width $w$ may talk about far fewer than $w$ pigeons. For example, for $\ell\geq 3$ the clause
+\[
+ \neg x_{1,1}\lor x_{1,2}\lor\neg x_{1,3}\lor x_{2,2}
+\]
+has width 4, but talks about only two pigeons, namely, 1 and 2.
+
+\begin{definition}
+We say that the variable $x_{i,j}$ \emph{mentions} pigeon $i$. A clause mentions pigeon $i$ if it contains $x_{i,j}$ or $\neg x_{i,j}$ for some $j\in[\ell]$.
+\end{definition}
+
+Clearly, the width of a clause is at least the number of pigeons it mentions. We shall prove a somewhat stronger statement than the width lower bound we need.
+
+\begin{tcolorbox}[colframe=white, colback=blue!4, boxrule=0mm, sharp corners]
+\begin{lemma}\label{lem:bphp-width}
+Every resolution refutation of $\neg\mathrm{BPHP}^{m}_{2^\ell}$ contains a clause mentioning at least $2^\ell$ pigeons. In particular,
+\[
+ w(\neg\mathrm{BPHP}^{m}_{2^\ell}\vdash\square)\geq 2^\ell .
+\]
+\end{lemma}
+\end{tcolorbox}
+
+\begin{proof}
+Suppose by way of contradiction that we have a resolution refutation $\Pi$ in which every clause mentions fewer than $2^\ell$ pigeons. We may assume that the only variables in $\Pi$ are those of the CNF. Indeed, assign 0 to any other variables introduced by weakening. By \Cref{prop:res-restrict} the initial CNF stays the same and no clause can mention more pigeons than before.
+
+The idea is to go \emph{backwards} in the refutation, starting from the empty clause. At each step we shall have a clause $C_k$ in $\Pi$ and a $0$-$1$ assignment $\sigma_k$ to all the variables, such that
+\begin{enumerate}[label=(\roman*)]
+\item $\sigma_k$ falsifies $C_k$.
+\item Any two distinct pigeons \emph{mentioned in $C_k$} are put in different holes by $\sigma_k$.
+\end{enumerate}
+Notice the importance of the words ``mentioned in $C_k$''. We certainly cannot put \emph{all} the pigeons in distinct holes. But we need to do this only for the pigeons mentioned in the clause we are currently looking at.
+
+Put $C_0=\square$ and let $\sigma_0$ be any $0$-$1$ assignment. Indeed, every assignment falsifies the empty clause, and the empty clause does not mention even a single pigeon.
+
+Assume that we have already constructed $C_k$ and $\sigma_k$ satisfying (i) and (ii). We shall find a clause $C_{k+1}$ appearing \emph{earlier} than $C_k$ in $\Pi$, and an assignment $\sigma_{k+1}$ satisfying (i) and (ii) for $C_{k+1}$.
+
+First, can $C_k$ be an initial clause? No! To falsify $(x_i\neq h)\lor(x_{i'}\neq h)$ we must put both $i$ and $i'$ in hole $h$. But these are precisely the two pigeons mentioned in the clause, contradicting (ii).
+
+\emph{Weakening.} If $C_k$ was obtained from $C$ by weakening, take $C_{k+1}=C$ and $\sigma_{k+1}=\sigma_k$. Indeed, every literal of $C$ is a literal of $C_k$, so it is false under $\sigma_k$, and every pigeon mentioned in $C$ is mentioned in $C_k$.
+
+\emph{Resolution.} Suppose we derived $C_k$ as follows:
+\[
+ \frac{A\lor x_{i,j}\qquad B\lor\neg x_{i,j}}{A\lor B}
+ \qquad (C_k=A\lor B).
+\]
+Since $\sigma_k$ falsifies $A\lor B$, it falsifies both $A$ and $B$. So one of the two premises is false. Why not simply take this premise as $C_{k+1}$? Because this premise may mention a pigeon $i$ that is \emph{not} mentioned in $C_k$, and we have no guarantee that (ii) holds for this pigeon!
+
+If $C_k$ already mentions $i$, put $\sigma_{k+1}=\sigma_k$. Otherwise, there is at least one hole not occupied by any pigeon mentioned in $C_k$. Indeed, by assumption $C_k$ mentions at most $2^\ell-1$ pigeons, and we have $2^\ell$ holes. Put pigeon $i$ in such a hole. Namely, change the $\ell$ bits of $x_i$ to the bits of this hole, leaving all other variables as they were. Denote the resulting assignment by $\sigma_{k+1}$. Since $C_k$ did not mention $i$, we have not changed the value of a single literal in $A\lor B$.
+
+In both cases $\sigma_{k+1}$ still falsifies $A$ and $B$. Now put
+\[
+ C_{k+1}=
+ \begin{cases}
+ A\lor x_{i,j} & \text{if }\sigma_{k+1}(x_{i,j})=0,\\
+ B\lor\neg x_{i,j} & \text{if }\sigma_{k+1}(x_{i,j})=1.
+ \end{cases}
+\]
+Thus, $\sigma_{k+1}$ falsifies $C_{k+1}$. Also, all the pigeons mentioned in $C_{k+1}$ are among those mentioned in $C_k$ and possibly pigeon $i$, and we made sure that all these pigeons are put in distinct holes.
+
+We can thus go to a strictly earlier clause at every step, starting from the empty clause. But $\Pi$ is a \emph{finite} sequence of clauses, a contradiction.
+\end{proof}
+
+\par\ifdim\pagetotal>.485\textheight\newpage\fi
+\para{Example}
+Let us see the resolution step in the proof. Suppose $\ell=2$ and the step is
+\[
+ \frac{x_{1,2}\lor x_{3,1}\qquad \neg x_{2,1}\lor\neg x_{3,1}}
+      {x_{1,2}\lor\neg x_{2,1}}.
+\]
+Suppose pigeons 1 and 2 are put in holes $00$ and $11$, respectively. Thus, the conclusion is false and the two pigeons it mentions are in distinct holes. What if pigeon 3 is also put in hole $00$? The left premise is false, but its two pigeons are in the \emph{same} hole!
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,>=stealth,font=\small,line width=.55pt,
+  pigeon/.style={circle,draw,minimum size=14pt,inner sep=0pt},
+  hole/.style={draw,fill=black!6,minimum width=21pt,minimum height=13pt,inner sep=0pt}]
+  \foreach \xx/\s in {0/a,164/b}{
+    \begin{scope}[xshift=\xx pt]
+      \foreach \h/\x in {00/0,01/31,10/62,11/93}
+        \node[hole] (\s H\h) at (\x,0) {$\h$};
+      \foreach \i/\x in {1/0,3/31,2/93}
+        \node[pigeon] (\s P\i) at (\x,39) {$\i$};
+      \draw[->] (\s P1)--(\s H00);
+      \draw[->] (\s P2)--(\s H11);
+    \end{scope}}
+  \draw[->,line width=.9pt] (aP3)--(aH00);
+  \draw[->,line width=.9pt] (bP3)--(bH01);
+  \draw[->] (115,19)--(142,19);
+  \node at (46.5,-18) {$\sigma_k$};
+  \node at (210.5,-18) {$\sigma_{k+1}$};
+\end{tikzpicture}
+\caption{Only pigeons 1 and 2 are mentioned in the conclusion. Thus, we can move pigeon 3 from $00$ to $01$ without changing the value of the conclusion.}
+\label{fig:bphp-step}
+\end{figure}
+
+Put pigeon 3 in hole $01$, as in Figure~\ref{fig:bphp-step}. Now $x_{3,1}=0$, so we take the left premise. It is false and its two pigeons, 1 and 3, are in distinct holes. Had we put pigeon 3 in hole $10$, we would have $x_{3,1}=1$, so we would take the right premise. Indeed, in this case both $\neg x_{2,1}$ and $\neg x_{3,1}$ are false and pigeons 2 and 3 are in holes $11$ and $10$, respectively.
+
+\par\ifdim\pagetotal>.485\textheight\newpage\fi
+\subsection{From width to size}
+
+\begin{tcolorbox}[colframe=white, colback=blue!4, boxrule=0mm, sharp corners]
+\begin{theorem}\label{thm:bphp-size}
+Let $m>2^\ell$ and $m=O(2^\ell)$ (for example, $m=2^\ell+1$). Then every tree-like resolution refutation of $\neg\mathrm{BPHP}^{m}_{2^\ell}$ has size at least $2^{\Omega(2^\ell)}$, and every DAG-like resolution refutation has size at least $2^{\Omega(2^\ell/\ell)}$.
+\end{theorem}
+\end{tcolorbox}
+
+\begin{proof}
+Denote $\neg\mathrm{BPHP}^{m}_{2^\ell}$ by $F$. Recall that $w(F)=2\ell$, while by \Cref{lem:bphp-width}, $w(F\vdash\square)\geq 2^\ell$. Hence, by the tree-like size-width tradeoff (\Cref{thm:tree-like-sw}),
+\[
+ S_T(F\vdash\square)\geq 2^{w(F\vdash\square)-w(F)}
+ \geq 2^{2^\ell-2\ell}.
+\]
+For $\ell\geq 4$, $2\ell\leq 2^{\ell-1}$. Thus $2^\ell-2\ell\geq 2^{\ell-1}$, giving the first lower bound.
+
+For the DAG-like case, what is the $n$ in the denominator in \Cref{thm:dag-like-sw}? It is the number of \emph{variables}, namely $m\ell$. Thus, taking logarithms to base 2 in the DAG-like size-width tradeoff, we get, for some constant $a>0$,
+\[
+ \log_2 S(F\vdash\square)\geq
+  a\cdot\frac{(w(F\vdash\square)-w(F))^2}{m\ell}
+ \geq a\cdot\frac{(2^\ell-2\ell)^2}{m\ell}.
+\]
+Here is where we use the assumption on the number of pigeons. For some constant $c$, $m\leq c\cdot 2^\ell$ for all sufficiently large $\ell$. Hence,
+\[
+ \frac{(2^\ell-2\ell)^2}{m\ell}
+ \geq \frac{(2^{\ell-1})^2}{c\cdot 2^\ell\cdot\ell}
+ =\frac{2^\ell}{4c\ell}.
+\]
+We thus get
+\[
+ \log_2 S(F\vdash\square)\geq \frac{a}{4c}\cdot\frac{2^\ell}{\ell},
+ \qquad\text{i.e.,}\qquad
+ S(F\vdash\square)\geq 2^{\Omega(2^\ell/\ell)},
+\]
+concluding the proof.
+\end{proof}
+
+In other words, if we have $N$ holes and $N+1$ pigeons, the two lower bounds are $2^{\Omega(N)}$ and $2^{\Omega(N/\log_2 N)}$, respectively. How big is the CNF itself? It has only $\binom{N+1}{2}N$ clauses of width $2\log_2 N$, that is, $O(N^3\log N)$ literal occurrences.
+
+\par\ifdim\pagetotal>.70\textheight\newpage\fi
 
 \section{Feasible Interpolation for Resolution Refutations}
 Here we describe a different way to obtain resolution refutation size lower bounds via the notion of \emph{Feasible Interpolation}. 
@@ -1206,6 +1474,7 @@ This is because if both \(\varphi(\overline{x},\overline{c})\) and \(\psi(\overl
     is unsatisfiable. 
     %(1)
 
+\par\ifdim\pagetotal>.87\textheight\newpage\fi
     \item \textbf{Case 2:} Otherwise, \(\varphi(\overline{x},\overline{c})\) is unsatisfiable. We then set \(I(\overline{c}) := 1\). Hence
     \[
       \bigl(\varphi(\overline{x},\overline{c}) \;\land\; I(\overline{c})\bigr)
@@ -1217,46 +1486,54 @@ This is because if both \(\varphi(\overline{x},\overline{c})\) and \(\psi(\overl
 \end{enumerate}
 
 \noindent
-Therefore, \(I\) is well-defined completing the construction of the interpolant.
+Therefore, \(I\) is well-defined, completing the construction of the interpolant.
 \end{proof}
 
 The following corollary stems immediately from the fact that  formula \eqref{eq:1178} is unsatisfiable.
 \begin{corollary} \label{cor:simple-interpolation-cor}
-The interpolant in \Cref{thm:logical-interpolant-thm} has the following properties:
+For every assignment \(\overline{c}\in\{0,1\}^m\), the interpolant in \Cref{thm:logical-interpolant-thm} has the following properties:
 
- If \(I_n(\overline{z}) = 1\), then \(\varphi_n(\overline{x},\overline{z})\) is unsatisfiable;
+ If \(I(\overline{c}) = 1\), then \(\varphi(\overline{x},\overline{c})\) is unsatisfiable;
 
- If \(I_n(\overline{z}) = 0\), then \(\psi_n(\overline{y},\overline{z})\) is unsatisfiable.
+ If \(I(\overline{c}) = 0\), then \(\psi(\overline{y},\overline{c})\) is unsatisfiable.
 \end{corollary}
 
 \begin{theorem}
 [Feasible Interpolation Theorem for Resolution]
 \label{thm:interpolation-circuit}
-In the setting of the previous theorem, suppose 
+In the setting of the previous theorem, suppose that \(\varphi\) and \(\psi\) are CNFs and that
 \(\varphi(\overline{x},\overline{z}) \wedge \psi(\overline{y},\overline{z})\) 
 admits a resolution refutation of size \(s\). Then there is an interpolant function 
 \[
 I \colon \{0,1\}^m \to \{0,1\}
 \]
-that can be computed by a Boolean circuit of size \(O(s^2)\).
+that can be computed by a Boolean circuit of size \(O(s^2)\), plus the \(m\) input nodes. Here we allow the constants 0 and 1.
 
 Furthermore, if the variables \(\overline{z}\) appear all in \emph{positive} form in 
 \(\psi(\overline{y},\overline{z})\), then the above circuit is \emph{monotone}. 
-Similarly, if all \(\overline{x}\) variables in \(\varphi(\overline{x},\overline{z})\) 
+Similarly, if all \(\overline{z}\) variables in \(\varphi(\overline{x},\overline{z})\)
 appear in \emph{negative} form, the resulting circuit is also monotone.
 \end{theorem}
 
-Applying this theorem to derive a resolution refutation lower bound is now quite easy to attain, as we can argue that any short resolution refutation would yield a small circuit for a function known to hard for monotone circuits, leading to a contradiction.
+Applying this theorem in the following example to derive a resolution refutation lower bound is now quite easy, as we can argue that any short resolution refutation would yield a small monotone circuit for a function known to be hard for monotone circuits, leading to a contradiction.
 
 \sloppy 
-
+\begingroup\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
 \begin{theorem}[Lower bounds on resolution refutations of the Clique--Colouring principle]\label{thm:interpolation-lower-bound}
-Let us define the following unsatisfiable CNF formulas \(\varphi_n(\overline{x},\overline{z})\) and \(\psi_n(\overline{y},\overline{z})\). Intuitively, let
+Let \(k=\lfloor\sqrt[4]{n}\rfloor\), \(k\geq 2\). Let us define the following CNF formulas \(\varphi_n(\overline{x},\overline{z})\) and \(\psi_n(\overline{y},\overline{z})\). Intuitively, let
 \[
-\varphi_n(\overline{x},\overline{z}) = 1 \quad\text{iff}\quad \overline{x} \text{ encodes a }\sqrt[4]{n}\text{-clique in the graph on }n\text{ nodes represented by }\overline{z}.
+\begin{aligned}
+\varphi_n(\overline{x},\overline{z})=1 \quad\text{iff}\quad
+  &\overline{x}\text{ encodes a }k\text{-clique in the graph on }n\\
+  &\text{nodes represented by }\overline{z}.
+\end{aligned}
 \]
 \[
-\psi_n(\overline{y},\overline{z}) = 1 \quad\text{iff}\quad \overline{y} \text{ encodes a }(\sqrt[4]{n}-1)\text{-colouring of that same graph represented by $\overline{z}$.}
+\begin{aligned}
+\psi_n(\overline{y},\overline{z})=1 \quad\text{iff}\quad
+  &\overline{y}\text{ encodes a }(k-1)\text{-colouring of that}\\
+  &\text{same graph represented by }\overline{z}.
+\end{aligned}
 \]
 Then,
 \[
@@ -1266,30 +1543,30 @@ is unsatisfiable, and the smallest resolution refutation of \(\varphi_n \wedge \
 \[
 2^{\,c\cd\sqrt[8]{n}}
 \]
-for some constant \(c>0\).
-\end{theorem}
+for some constant \(c>0\) and all sufficiently large \(n\).
+\end{theorem}\endgroup
 
 \medskip
 \noindent
-\textbf{Note:} Indeed, \(\varphi_n \wedge \psi_n\) is unsatisfiable because no graph on \(n\) nodes can simultaneously contain a \(\sqrt[4]{n}\)-clique and admit a \((\sqrt[4]{n}-1)\)-colouring. 
+\textbf{Note:} Indeed, \(\varphi_n \wedge \psi_n\) is unsatisfiable because no graph on \(n\) nodes can simultaneously contain a \(k\)-clique and admit a \((k-1)\)-colouring.
 
 \medskip
 
 To be precise, we now show how to encode 
-$ \varphi_n(\overline{x},\overline{z}) \;\wedge\; \psi_n(\overline{y},\overline{z})$ formally, with a CNF of  \(O(n^2)\) size, ensuring that all \(\overline{z}\) variables appear \emph{positively} in \(\varphi_n\) and \emph{negatively} in \(\psi_n\).
+$ \varphi_n(\overline{x},\overline{z}) \;\wedge\; \psi_n(\overline{y},\overline{z})$ formally, with a CNF of size \(O(k^2 n^2)\), ensuring that all \(\overline{z}\) variables appear \emph{positively} in \(\varphi_n\) and \emph{negatively} in \(\psi_n\).
 This formulation is taken from Raz-Tzameret \cite{RT07}. 
 
 
 
 
 Let $G=(V,E)$ be an undirected graph with $n$ vertices and let $k'<k$ be
-two integers. Then the graph $G$ cannot be an \emph{extreme graph} as in \Cref{sec:Razborov}, which is simultaneously a positive and negative input to the ${\rm Clique}(n,k)$ problem. In other words, one of the following must hold:
+two positive integers. Then the graph $G$ cannot simultaneously contain a $k$-clique and admit a $k'$-coloring. In particular, one of the following must hold:
 \begin{description}
 \item[(i)] The graph $G$ does not contain a \emph{clique with $k$ vertices};
 
 \item[(ii)] The graph $G$ is not a \emph{complete $k'$-partite graph}.
-Namely, there is no way to partition $G$ into $k'$ subgraphs
-$G_1\dots G_{k'}$,
+Namely, there is no way to partition the vertices of $G$ into $k'$ sets
+$G_1,\dots,G_{k'}$ (possibly empty),
 such that each $G_i$ is an independent set, and for all $i\ne j \in[k']$,
 all the vertices in $G_i$ are connected by edges (in $E$) to all the vertices in $G_j$.
 \end{description}
@@ -1297,13 +1574,13 @@ all the vertices in $G_i$ are connected by edges (in $E$) to all the vertices in
 Obviously, if Item (ii) above is false
 (that is, if $G$ is a complete $k'$-partite graph),
 then there exists a $k'$-coloring of
-the vertices of $G$; hence the name \emph{clique-coloring} for the principle. 
+the vertices of $G$; hence the name \emph{clique-coloring} for the principle.  For $k'=k-1$ these complete $k'$-partite graphs are precisely the extreme negative inputs in \Cref{sec:Razborov}.
 
 The propositional formulation of the (negation of the)
-clique-coloring principle is as follows.
+clique-coloring principle is as follows. We take $k'=k-1$ and require only a $k'$-coloring, without requiring all the edges between different independent sets to be present.
 Each variable $z_{ij}$, for all $i\ne j \in [n]$,
 is an indicator variable for the fact that there is an edge in $G$
-between vertex $i$ and vertex $j$.
+between vertex $i$ and vertex $j$. Here $z_{ji}$ and $z_{ij}$ denote the same variable.
 Each variable $x_{\ell i}$, for all $\ell\in[k]$ and all $i\in[n]$,
 is an indicator variable for the fact that the vertex $i$ in $G$
 is the $\ell$th vertex in the $k$-clique.
@@ -1343,6 +1620,7 @@ then there is an edge in $G$ between $i$ and $j$).
 \label{eq-clique-p-and-q-vars}%\vspace{-6pt}
 \end{enumerate}
 
+\par\ifdim\pagetotal>.87\textheight\newpage\fi
 \underline{$\psi_n(\overline{y},\overline{z})$}:
 
 \begin{enumerate}
@@ -1353,7 +1631,7 @@ then there is an edge in $G$ between $i$ and $j$).
 (expresses that every vertex of $G$ pertains to at least one independent set);
 \label{eq-clique-r-pigeons}%\vspace{-6pt}
 
-\item  $\neg y_{\ell,i}\lor \neg y_{\ell',i}, \mbox{ for all } \ell\ne\ell\in[k'], i\in[n]$
+\item  $\neg y_{\ell,i}\lor \neg y_{\ell',i}, \mbox{ for all } \ell\ne\ell'\in[k'], i\in[n]$
 
 (expresses that every vertex of $G$ pertains to at most one independent set);
 \label{eq-clique-holes-r}%\vspace{-6pt}
@@ -1371,53 +1649,59 @@ $i$ and $j$ cannot be in the same independent set);
 
 
 \begin{proof}[of \Cref{thm:interpolation-lower-bound}]
-By the feasible interpolation \Cref{thm:interpolation-circuit}, if there exists a resolution refutation of 
+We apply \Cref{thm:interpolation-circuit} with $\psi_n$ \emph{first} and $\varphi_n$ \emph{second}, since the $\overline z$ variables appear positively in $\varphi_n$ and negatively in $\psi_n$. This is the same set of clauses.
+By the feasible interpolation \Cref{thm:interpolation-circuit}, if there exists a resolution refutation of
 \(\varphi_n(\overline{x},\overline{z}) \;\wedge\; \psi_n(\overline{y},\overline{z})\)
-of size smaller than \(2^{c\sqrt[8]{n}}\) (for sufficiently small \(c\)), then there is an interpolant 
+of size smaller than \(2^{c\sqrt[8]{n}}\) (for sufficiently small \(c>0\) and sufficiently large \(n\)), then there is an interpolant
 \[
 I_n : \{0,1\}^{n \choose 2} \;\longrightarrow\; \{0,1\}
 \]
-for \(\varphi_n \wedge \psi_n\) that can be computed by a \emph{monotone} circuit of size less than \(2^{2\,c\sqrt[8]{n}}\).
+for \(\psi_n \wedge \varphi_n\) that can be computed by a \emph{monotone} circuit of size
+\[
+ O\left(n^2+2^{2\,c\sqrt[8]{n}}\right)< 2^{3\,c\sqrt[8]{n}}.
+\]
 
 But this interpolant \(I_n\) then decides the function 
-\(\textsc{CLIQUE}(n,\sqrt[4]{n})\), thus contradicting the monotone circuit lower bound we proved in \Cref{sec:Razborov}!
+\(\textsc{CLIQUE}(n,k)\) on the extreme graphs, thus contradicting the monotone circuit lower bound we proved in \Cref{sec:Razborov}!
 
 \medskip
 
 \noindent
-\textbf{Why does \(I_n\) compute \(\textsc{CLIQUE}(n,\sqrt{n})\)?}
+\textbf{Why does \(I_n\) compute \(\textsc{CLIQUE}(n,k)\) on the extreme graphs?}
 Consider the extreme positive or negative input graphs to \(\overline{z}\). By \Cref{cor:simple-interpolation-cor}:
 \begin{enumerate}[label=\textbf{(\alph*)}]
-    \item If \(I_n(\overline{z}) = 1\), then \(\varphi_n(\overline{x},\overline{z})\) is unsatisfiable;
-    \item If \(I_n(\overline{z}) = 0\), then \(\psi_n(\overline{y},\overline{z})\) is unsatisfiable.
+    \item If \(I_n(\overline{z}) = 1\), then \(\psi_n(\overline{y},\overline{z})\) is unsatisfiable;
+    \item If \(I_n(\overline{z}) = 0\), then \(\varphi_n(\overline{x},\overline{z})\) is unsatisfiable.
 \end{enumerate}
 
-Thus, for \(\overline{z}\in\bits^n\) that encodes either a \(\sqrt[4]{n}\)-clique or a \((\sqrt[4]{n}-1)\)-colouring in the underlying graph, namely, $\overline{z}$ comes from the class of extreme graphs, we have the following:
+Thus, for \(\overline{z}\in\bits^{\binom n2}\) that encodes either a \(k\)-clique or a \((k-1)\)-colouring in the underlying graph, namely, $\overline{z}$ comes from the class of extreme graphs, we have the following:
 \[
 I_n(\overline{z}) = 
 \begin{cases}
-1, & \text{if }\overline{z}\text{ encodes a }(\sqrt[4]{n}-1)\text{-colouring},\\
-0, & \text{if }\overline{z}\text{ encodes a }\sqrt[4]{n}\text{-clique}.
+1, & \text{if }\overline{z}\text{ encodes a }k\text{-clique},\\
+0, & \text{if }\overline{z}\text{ encodes a }(k-1)\text{-colouring}.
 \end{cases}
 \]
-Hence \(I_n\) distinguishes between \(\sqrt[4]{n}\)-cliques and \((\sqrt[4]{n}-1)\)-colourings, which is exactly the function we showed in \Cref{sec:Razborov} to require size $2^{\Omega(\sqrt[8]{n})}$. 
+Hence \(I_n\) distinguishes between \(k\)-cliques and \((k-1)\)-colourings, which is exactly what we showed in \Cref{sec:Razborov} to require monotone circuit size $2^{\Omega(\sqrt[8]{n})}$. Indeed, in the proof of \Cref{thm:razborov} we used only the extreme graphs. Any constant gates can be eliminated using $A\land 1=A$, $A\lor 0=A$, $A\land 0=0$ and $A\lor 1=1$.
 \end{proof}
 
 \bigskip 
 
 
+\par\ifdim\pagetotal>.83\textheight\newpage\fi
 \begin{proof}[of \Cref{thm:interpolation-circuit}]
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
 Given an assignment \(\overline{c} \in \{0,1\}^m\), we explain how to compute \(I(\overline{c})\) by transforming a size-\(s\) resolution refutation of
 \[
 \varphi(\overline{x},\overline{z}) \;\wedge\; \psi(\overline{y},\overline{z})
 \]
-into a refutation of either \(\varphi(\overline{x}, \overline{c})\) (meaning \(\varphi(\overline{x}, \overline{c})\) is unsatisfiable, so \(I(\overline{c}) = 1\)) or \(\psi(\overline{y}, \overline{c})\) (meaning \(I(\overline{c}) = 0\)). We accomplish this in time \(O(s^2)\).
-Since this algorithm is computed in time $O(s^2)$ there is also a Boolean circuit, that by inspection of the algorithm is also a monotone one. 
+into a refutation of either \(\varphi(\overline{x}, \overline{c})\) (meaning \(\varphi(\overline{x}, \overline{c})\) is unsatisfiable, so we set \(I(\overline{c}) = 1\)) or \(\psi(\overline{y}, \overline{c})\) (meaning we set \(I(\overline{c}) = 0\)).
+We shall see that the algorithm can be implemented by a Boolean circuit which, under the assumptions on the signs of the $\overline z$-variables, is also a monotone one.
 
 
 
 \paragraph{Size of the new refutation}
-The resulting refutation has size \(O(s)\). Concretely, we take the original resolution refutation and, using the assignment \(\overline{c}\), \emph{discard} all \(\overline{z}\) variables from every clause in the proof. By doing so, we obtain a refutation of
+The resulting refutation has size \(O(s)\). Concretely, we take the original resolution refutation and, using the assignment \(\overline{c}\), \emph{discard} every clause satisfied by \(\overline c\), and all \(\overline{z}\) variables from the remaining clauses in the proof. From each remaining clause we keep a subclause, as explained below. By doing so, we obtain a refutation of
 \[
 \varphi(\overline{x},\overline{c}) \;\wedge\; \psi(\overline{y},\overline{c}).\]
 %(which must end in a contradiction).
@@ -1430,56 +1714,59 @@ We ensure that each clause in the modified refutation:
 
 \item  is derived correctly from previous (already modified) clauses, or is an axiom; and
 
-\item we do not remove $\overline{x}$-variables 
- from $\overline{x}$-clauses and  
-we do not remove $\overline{y}$-variables 
- from $\overline{y}$-clauses.
+\item is derived from \(\varphi(\overline x,\overline c)\) in the case of an \(\overline x\)-clause, and from \(\psi(\overline y,\overline c)\) in the case of an \(\overline y\)-clause.
  
 \end{enumerate}
 
-Symbolically, we map every original clause
+Symbolically, we map every original clause not satisfied by $\overline c$
 \[
 C_i \quad\longmapsto\quad {\widetilde{C_i}},
 \]
-where \(\widetilde C_i\) is the version of \(C_i\) with all \(\overline{z}\) variables removed, leaving either only \(\overline{x}\) or only \(\overline{y}\).
+where \(\widetilde C_i\) is a subclause of \(C_i\) with all \(\overline{z}\) variables removed, leaving either only \(\overline{x}\) or only \(\overline{y}\). We keep track of which of the two formulas we used. For every index $j$, let $d_j(\overline c)=1$ for an $\overline x$-clause and $d_j(\overline c)=0$ for a $\overline y$-clause. The empty clause may be either, depending on which formula we used. We compute a bit also for a discarded clause, but need not derive anything for it.
 
 \paragraph{Conclusion}
-Since the final line \(\widetilde C_m\) in the refutation is false (denoted by \(\Box\)), and by induction statement is derived correctly from previous clauses, we derive a contradiction in either \(\varphi(\overline{x}, \overline{c})\) or \(\psi(\overline{y}, \overline{c})\). 
+Since the final line \(\widetilde C_s\) in the refutation is false (denoted by \(\Box\)), and by the induction statement is derived correctly from previous clauses, we derive a contradiction in either \(\varphi(\overline{x}, \overline{c})\) or \(\psi(\overline{y}, \overline{c})\).
 
 
 \paragraph{Inductive Argument on Resolution Refutation Length}
 
 \noindent
 \textbf{Base Case:} 
-Every axiom clause in \(\varphi(\overline{x}, \overline{c})\) or \(\psi(\overline{y}, \overline{c})\) is already an \(\overline{x}\)-clause or a \(\overline{y}\)-clause (i.e., it contains only \(\overline{x}\) variables or only \(\overline{y}\) variables, because $\overline c$ is a constant assignment).
+Every axiom clause in \(\varphi(\overline{x}, \overline{c})\) or \(\psi(\overline{y}, \overline{c})\) is already an \(\overline{x}\)-clause or a \(\overline{y}\)-clause (i.e., it contains only \(\overline{x}\) variables or only \(\overline{y}\) variables, because $\overline c$ is a constant assignment). Thus we put $d_j=1$ for an axiom of $\varphi$ and $d_j=0$ for an axiom of $\psi$ (if both, choose either).
 
 \medskip
 
 \noindent
 \textbf{Induction Step:} 
-Suppose \(C_1, \dots, C_{j-1}\) have already been transformed so that each is an \(\overline{x}\)-clause or a \(\overline{y}\)-clause, yielding transformed clauses \(\widetilde{C_1}, \dots, \widetilde{C_{j-1}}\). Now assume the next derived clause 
+Suppose \(C_1, \dots, C_{j-1}\) have already been discarded or transformed so that each remaining clause is an \(\overline{x}\)-clause or a \(\overline{y}\)-clause. If $C_j$ is obtained by weakening, keep the bit of its premise. Indeed, if $C_j$ is not satisfied by $\overline c$, neither is its premise and we keep the same subclause.
+
+Now assume the next derived clause
 \[
 C_j \;=\; C \;\lor\; D
 \]
 came from two prior clauses:
 \[
-C' \;=\; w \;\lor\; C
+C' \;=\; C_u \;=\; w \;\lor\; C
 \quad\quad\text{and}\quad\quad
-D' \;=\; \neg w \;\lor\; D
+D' \;=\; C_v \;=\; \neg w \;\lor\; D
 \]
 by a resolution rule application.
-By the induction hypothesis, we already have transformed versions \(\widetilde{C'}, \widetilde{D'}\), each of which is either an \(\overline{x}\)-clause or a \(\overline{y}\)-clause. We consider three cases:
+By the induction hypothesis, for the premises not satisfied by $\overline c$ we already have the corresponding transformed clauses ($\widetilde{C'}$ or $\widetilde{D'}$), each of which is either an \(\overline{x}\)-clause or a \(\overline{y}\)-clause. We consider three cases according to $w$. We may include any new variables introduced by weakening among the $\overline x$-variables. In each case we compute $d_j$ and, if $\overline c$ does not satisfy $C_j$, derive $\widetilde C_j$.
 
 \begin{description}
 \item[Case 1:] 
-\(\widetilde{C'}, \widetilde{D'}\) are both \(\overline{x}\)-clauses. Then \(w\) must be an \(\overline{x}\)-variable common to both (because we maintain the invariant that we do not remove $\overline x$-variables from $\overline x$-clauses, and $\overline y$-variables from $\overline y$-clauses). We thus apply the usual resolution rule on \(\widetilde{C'}, \widetilde{D'}\).
+$w$ is an $\overline x$-variable. Put $d_j=d_u\land d_v$. Neither premise is satisfied if $C_j$ is not satisfied. If one of the two bits is 0, keep the corresponding $\overline y$-clause, since it cannot contain $w$ or $\neg w$. Otherwise, \(\widetilde{C'}, \widetilde{D'}\) are both \(\overline{x}\)-clauses. We thus apply the usual resolution rule on \(\widetilde{C'}, \widetilde{D'}\) if they contain $w$ and $\neg w$, respectively. If $w$ is missing from $\widetilde{C'}$, keep $\widetilde{C'}$, and if $\neg w$ is missing from $\widetilde{D'}$, keep $\widetilde{D'}$. In each case we obtain a subclause of $C\lor D$.
 
 \item[Case 2:]
-\(\widetilde{C'}, \widetilde{D'}\) are both \(\overline{y}\)-clauses. This is analogous to Case 1, but with a \(\overline{y}\)-variable \(w\).
+$w$ is a $\overline y$-variable. Put $d_j=d_u\lor d_v$. Neither premise is satisfied if $C_j$ is not satisfied. If one of the two bits is 1, keep the corresponding $\overline x$-clause. Otherwise, \(\widetilde{C'}, \widetilde{D'}\) are both \(\overline{y}\)-clauses. Resolve them on $w$ if they contain $w$ and $\neg w$, respectively. If $w$ is missing from the first clause, keep the first, and if $\neg w$ is missing from the second, keep the second.
 
 \item[Case 3:]
-\(\widetilde{C'}\) is an \(\overline{x}\)-clause, whereas \(\widetilde{D'}\) is a \(\overline{y}\)-clause, or vice versa. In this scenario, \(w\) must be a \(\overline{z}\)-variable. According to the assignment \(\overline{c}\), we fix the value of \(w\) (it cannot be in \(\overline{x}\) or \(\overline{y}\), so it must be in \(\overline{z}\)). If \(w = 0\), we  set \(\widetilde{C_j} := \widetilde{C'}\). 
-If \(w = 1\), we set \(\widetilde{C_j} := \widetilde{D'}\).
+$w$ is a $\overline z$-variable, say $z_i$. Put
+\[
+ d_j=(\neg c_i\land d_u)\lor(c_i\land d_v).
+\]
+According to the assignment \(\overline{c}\), we fix the value of \(w\). If \(w = 0\), we set \(\widetilde{C_j} := \widetilde{C'}\).
+If \(w = 1\), we set \(\widetilde{C_j} := \widetilde{D'}\). Indeed, if $C\lor D$ is not satisfied, the premise we chose is not satisfied either, and its transformed clause is contained in $C\lor D$.
 
 
 % 
@@ -1496,16 +1783,61 @@ If \(w = 1\), we set \(\widetilde{C_j} := \widetilde{D'}\).
 
 
 \medskip
+\par\ifdim\pagetotal>.85\textheight\newpage\fi
 Note that the last line  of the original resolution refutation is \(\Box\) (i.e.\ false). Hence in our new refutation (possibly ending earlier than the last clause of the original refutation), we must also reach \(\Box\). Starting from the axioms, we obtain a refutation of either \(\varphi(\overline{x},\overline{c})\) or \(\psi(\overline{y},\overline{c})\). 
-Thus, the proof concludes with the desired contradiction in one of these formulas. 
+Thus, the proof concludes with the desired contradiction in one of these formulas.  This takes at most one new line per original clause. We compute each bit $d_j$ from the previous bits and the inputs $\overline c$ with a constant number of gates, hence $O(s)$ gates in all, certainly $O(s^2)$.
 
 
 \bigskip 
 
-To prove that the same algorithm can be implemented with a \emph{monotone} circuit in case the $\overline z$-variables all appear positive in $\psi$ or they all appear negative in $\varphi$, we notice the following:\ For every index \(j\), let \(d_j(\overline{c}) = 0\) if the \(j\)-th clause \(\widetilde{C_j}\) in the modified refutation can be derived using only the \(\overline{y}\) variables. It is possible to show that 
- each \(d_j(\overline{c})\) can be computed by a monotone circuit of size \(O(s^2)\) in the variables \(\overline{c}\).
+To prove that an interpolant can be computed with a \emph{monotone} circuit in case the $\overline z$-variables all appear positive in $\psi$ or they all appear negative in $\varphi$, we notice the following. Only Case 3 uses a negation gate.
 
-Observe that \(I(\overline{c}) = d_m(\overline{c})\), namely $I(\overline{c})$ is zero only if  $\psi(\overline y,\overline{c})$ is unsatisfiable, and otherwise it is 1, as desired. 
+Suppose first that the $\overline z$-variables all appear negative in $\varphi$. If $d_j=1$, we now require an $\overline x$-subclause even if a positive $\overline z$-literal of $C_j$ is true, provided \emph{no negative} $\overline z$-literal is true. For $d_j=0$ we change nothing. This holds for the axioms since $\varphi$ contains no positive $\overline z$-literals. Weakening and Cases 1 and 2 still work since every $\overline z$-literal of a premise occurs in the conclusion, and we use only premises with the same bit as the conclusion.
+
+In Case 3 put $d_j=d_u\lor(c_i\land d_v)$. If $d_u=1$, keep the $\overline x$-clause from $z_i\lor C$ whenever required. Indeed, any negative $\overline z$-literal in this premise occurs in $C\lor D$, even when $c_i=1$. If $d_u=0$, we get $d_u$ when $c_i=0$ and $d_v$ when $c_i=1$. As before, the extra literal in the chosen premise is false.
+
+Suppose now that the $\overline z$-variables all appear positive in $\psi$. If $d_j=0$, we require a $\overline y$-subclause whenever no positive $\overline z$-literal of $C_j$ is true. No negative $\overline z$-literal occurs in an axiom of $\psi$, and no positive $\overline z$-literal is lost in weakening or Cases 1 and 2.
+
+In Case 3 put $d_j=d_v\land(c_i\lor d_u)$. If $d_v=0$, keep the $\overline y$-clause from $\neg z_i\lor D$ whenever required, since every positive $\overline z$-literal in this premise occurs in $C\lor D$. If $d_v=1$, we get $d_u$ when $c_i=0$ and $d_v$ when $c_i=1$, and the extra literal in the chosen premise is false.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=28pt,y=24pt,
+ interp gate/.style={circle,draw,fill=black!5,line width=.55pt,
+   minimum size=15pt,inner sep=0pt,font=\normalsize},
+ interp wire/.style={->,>=stealth,line width=.56pt,shorten >=.45pt},
+ interp input/.style={inner sep=1.2pt,font=\normalsize}]
+ \begin{scope}
+  \node[interp input] (a) at (-1.2,0) {$d_u$};
+  \node[interp input] (b) at (0,0) {$c_i$};
+  \node[interp input] (c) at (1.2,0) {$d_v$};
+  \node[interp gate] (andone) at (.6,1) {$\land$};
+  \node[interp gate] (orone) at (0,2) {$\lor$};
+  \draw[interp wire] (a)--(orone);
+  \draw[interp wire] (b)--(andone);
+  \draw[interp wire] (c)--(andone);
+  \draw[interp wire] (andone)--(orone);
+  \node[above] at (orone.north) {$d_j$};
+  \node at (0,-.8) {\small (a)};
+ \end{scope}
+ \begin{scope}[shift={(5.1,0)}]
+  \node[interp input] (a) at (-1.2,0) {$d_u$};
+  \node[interp input] (b) at (0,0) {$c_i$};
+  \node[interp input] (c) at (1.2,0) {$d_v$};
+  \node[interp gate] (ortwo) at (-.6,1) {$\lor$};
+  \node[interp gate] (andtwo) at (0,2) {$\land$};
+  \draw[interp wire] (a)--(ortwo);
+  \draw[interp wire] (b)--(ortwo);
+  \draw[interp wire] (c)--(andtwo);
+  \draw[interp wire] (ortwo)--(andtwo);
+  \node[above] at (andtwo.north) {$d_j$};
+  \node at (0,-.8) {\small (b)};
+ \end{scope}
+\end{tikzpicture}
+\caption{Computing $d_j$ when resolving $z_i\lor C$ and $\neg z_i\lor D$. (a) The shared variables appear only negatively in $\varphi$. (b) The shared variables appear only positively in $\psi$.}
+\label{fig:monotone-interpolation}
+\end{figure}
+Thus, each \(d_j(\overline{c})\) can be computed by a monotone circuit of size \(O(s^2)\), plus the \(m\) input nodes, in the variables \(\overline{c}\).
+
+Since $\Box$ has no $\overline z$-literals, in either case we put \(I(\overline{c}) = d_s(\overline{c})\). Namely, $I(\overline{c})$ is zero only if  $\psi(\overline y,\overline{c})$ is unsatisfiable, and is 1 only if $\varphi(\overline x,\overline c)$ is unsatisfiable, as desired.
 \end{proof}
-
-

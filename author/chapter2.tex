@@ -12,7 +12,7 @@
 
 
 \chapter{Monotone Circuit Lower Bounds}
-\label{sec:Razborov} % Always give a unique label
+\label{sec:Razborov}\raggedbottom % Always give a unique label
 % use \chaptermark{}
 % to alter or adjust the chapter heading in the running head
 
@@ -33,28 +33,28 @@ Here, we study such a restricted circuit class and prove a lower bound against i
 A \emph{monotone circuit} is a Boolean circuit that contains fan-in two gates AND and OR, but has \emph{no} NOT gates.
 \end{definition}
 
-Note in particular that monotone circuits can compute only monotone functions: a Boolean function is said to be monotone if \emph{increasing the number of ones} in the input cannot flip the value of the function from 1 to 0. More precisely, for $\bar{x}, \bar{y} \in\{0,1\}^n$, write $\bar{x} \geq \bar{y}$ iff $ \forall i \in [n], x_i \geq y_i$, where $[n]$ denotes $\{1,\dots,n\}$. (Here, $x_i\ge y_i$ for Boolean $x_i,y_i$ means simply that $1\ge 0$ and $0\ge 0$, $1\ge 1$, while $0\not\ge 1$.)
+Note in particular that monotone circuits can compute only monotone functions: a Boolean function is said to be monotone if \emph{changing some zeros to ones} in the input cannot flip the value of the function from 1 to 0. More precisely, for $\bar{x}, \bar{y} \in\{0,1\}^n$, write $\bar{x} \geq \bar{y}$ iff $ \forall i \in [n], x_i \geq y_i$, where $[n]$ denotes $\{1,\dots,n\}$. (Here, $x_i\ge y_i$ for Boolean $x_i,y_i$ means simply that $1\ge 0$ and $0\ge 0$, $1\ge 1$, while $0\not\ge 1$.)
 
 \begin{definition}[Monotone function]
-A Boolean function $f:\{0,1\}^n \rightarrow\{0,1\}$ is said to be  \emph{monotone} if $\forall \bar{x} \geq \bar{y}, f(\bar{x}) \geq f(y)$.
+A Boolean function $f:\{0,1\}^n \rightarrow\{0,1\}$ is said to be  \emph{monotone} if $\forall \bar{x} \geq \bar{y}, f(\bar{x}) \geq f(\bar{y})$.
 \end{definition}
 
 \section{The CLIQUE Problem}
-Many \NP-complete problems are monotone. One example of an \NP-complete decision problem is  CLIQUE we describe now. 
-Given an undirected graph $G=(V, E)$ with $n$ nodes, a \emph{$k$-clique} in $G$ is a set $U\subseteq V$ of size $k$, such that  every pair of nodes $u_1, u_2 \in U$ is connected by an edge (in $E$), and in symbols:
+Many \NP-complete problems are monotone. One example of an \NP-complete decision problem is CLIQUE, which we describe now.
+Given an undirected graph $G=(V, E)$ with $n$ nodes, a \emph{$k$-clique} in $G$ is a set $U\subseteq V$ of size $k$, such that  every pair of distinct nodes $u_1, u_2 \in U$ is connected by an edge (in $E$), and in symbols:
 $$
  \forall u_1 \in U~\forall u_2 \in U~ ( u_1 \neq u_2\Rightarrow (u_1, u_2)\in E).
 $$
 
 
-Recall that a computational decision problem is a language over a finite alphabet (usually \bits). Here, our language consists of all the strings that encode (in some natural way) an accepted graph, i.e., a graph with $n$ nodes that contains a $k$-clique.
-The natural way to encode a graph in our case is this: a graph  $G=(V, E) $ with $n$ nodes, is encoded by $\binom{n}{2}$ input variables  $x_{ij}$, where the semantic of the encoding is: $x_{i j}=1$ iff $(i, j) \in E$. In other words, if the input variable $x_{ij}=1$,   our input graph contains the edge $(i,j)$, and otherwise it does not. 
+Recall that a computational decision problem is a language over a finite alphabet (usually \bits). Here, our language consists of all the strings that encode (in some natural way) an accepted pair, i.e., a graph with $n$ nodes and a number $k$ such that the graph contains a $k$-clique.
+The natural way to encode a graph in our case is this: a graph  $G=(V, E) $ with $n$ nodes is encoded by $\binom{n}{2}$ input variables  $x_{ij}$, $1\leq i<j\leq n$, where the semantics of the encoding are as follows: $x_{i j}=1$ iff $(i, j) \in E$. In other words, if the input variable $x_{ij}=1$,   our input graph contains the edge $(i,j)$, and otherwise it does not.
 
-We are interested in CLIQUE$(k, n)$ for a \emph{fixed} $k$, considered as the following Boolean function: 
+We are interested in CLIQUE$(n, k)$ for a \emph{fixed} $k$, considered as the following Boolean function:
 \begin{svgraybox}
-The computational problem \textbf{CLIQUE$(k, n)$}: 
+The computational problem \textbf{CLIQUE$(n, k)$}:
 
-\textit{Input}: Undirected graph $G=(V,E)$ with $n$ nodes encoded as a length $n\choose 2$ binary string (each bit represents an  edge  $x_{ij}$, $i<j\in[n]$), and a number $k$ (given in unary, i.e., $1^k$).
+\textit{Input}: Undirected graph $G=(V,E)$ with $n$ nodes encoded as a binary string of length $\binom{n}{2}$ (each bit represents a possible edge $x_{ij}$, $1\leq i<j\leq n$).
 
 \textit{Accept}: if the graph $G$ contains a $k$-clique. 
 
@@ -64,60 +64,37 @@ The computational problem \textbf{CLIQUE$(k, n)$}:
 
  
  
-It is known that CLIQUE$(k,n)$ is NP-complete (see standard complexity textbooks; e.g., Papadimitriou 1994).
-Note that $\operatorname{CLIQUE}(k, n)$ is a monotone function: if we add 1's to the input, we only \emph{increase} the chance it has a $k$-clique. Since CLIQUE$(n, k)$ is a monotone (Boolean)
+It is known that CLIQUE, with $k$ given as part of the input (in unary, i.e., $1^k$), is NP-complete (see standard complexity textbooks; e.g., Papadimitriou 1994).
+Note that $\operatorname{CLIQUE}(n, k)$ is a monotone function: if we change 0's to 1's in the input, we only \emph{add} edges, so we cannot destroy a $k$-clique. Since CLIQUE$(n, k)$ is a monotone (Boolean)
 function we can compute it by a monotone Boolean circuit. But the question remains whether we can compute CLIQUE$(n, k)$ with a small monotone circuit. 
 
 \begin{trailer}{Example of a monotone circuit computing CLIQUE$(n, k)$}
-Consider  all $\binom{n}{k} ~~ k$-sub-graphs in $G$, and check if at least one of those is a clique:
+Consider  all $\binom{n}{k} ~~ k$-node induced subgraphs in $G$, and check if at least one of those is a clique:
 \begin{figure}
-\begin{tikzpicture}[scale=1, every node/.style={scale=1}, ultra thick, blue]\label{fig:clique-naive}
-    % Define AND gates (larger and bold)
-    \node (and1) at (-3,0) {\textbf{\Huge $\land$}};
-    \node (and2) at (3,0) {\textbf{\Huge $\land$}};
-    
-    % Define OR gate (larger and bold)
-    \node (or) at (0,2) {\textbf{\Huge $\lor$}};
-    
-    % Connect AND gates to OR gate with ultra thick blue lines
-    \draw[ultra thick, blue] (and1) -- (or);
-    \draw[ultra thick, blue] (and2) -- (or);
-    
-    % Add horizontal ellipsis between AND gates and OR gate
-    \node (dots) at (0,0.6) {\Huge $\cdots$};
-    
-    % Define inputs to AND gates
-    \node (x1) at (-5,-1) {$x_{1,2}$};
-    \node (x2) at (-4,-1) {$x_{1,3}$};
-    \node (x3) at (-3,-1) {$x_{k-1}$};
-    \node (x4) at (-2,-1) {$x_{2,1}$};
-    \node (x5) at (-1,-1) {$x_{2,3}$};
-    
-    \node (y1) at (1,-1) {$x_{10,12}$};
-    \node (y2) at (2,-1) {$x_{10,23}$};
-    \node (y3) at (3,-1) {$x_{7,1}$};
-    \node (y4) at (4,-1) {$x_{7,100}$};
-    
-    % Connect inputs to AND gates with ultra thick blue lines
-    \draw[ultra thick, blue] (x1) -- (and1);
-    \draw[ultra thick, blue] (x2) -- (and1);
-    \draw[ultra thick, blue] (x3) -- (and1);
-    \draw[ultra thick, blue] (x4) -- (and1);
-    \draw[ultra thick, blue] (x5) -- (and1);
-    
-    \draw[ultra thick, blue] (y1) -- (and2);
-    \draw[ultra thick, blue] (y2) -- (and2);
-    \draw[ultra thick, blue] (y3) -- (and2);
-    \draw[ultra thick, blue] (y4) -- (and2);
-    %
-    % Labels for sets S_1 and S_{(n/k)}
-    \node[red] at (-3,-2) {$S_1$};
-    \node[red] at (3,-2) {$S_{n\choose k}$};
-    
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,>=stealth,line width=.55pt,
+  gate/.style={circle,draw,fill=black!6,minimum size=16pt,inner sep=0pt},
+  input/.style={font=\small,inner sep=1pt}]
+  \node[gate] (out) at (0,64) {$\lor$};
+  \foreach \id/\xx in {L/-79,R/79}{
+    \node[gate] (\id) at (\xx,31) {$\land$};
+    \draw[->] (\id)--(out);
+    \foreach \off in {-54,-22,44} \draw[->] (\xx+\off,4)--(\id);
+    \node at (\xx+7,0) {$\cdots$};
+  }
+  \node at (0,36) {$\cdots$};
+  \node[input] at (-133,-4) {$x_{1,2}$};
+  \node[input] at (-101,-4) {$x_{1,3}$};
+  \node[input] at (-35,-4) {$x_{k-1,k}$};
+  \node[input] at (25,-4) {$x_{j_1,j_2}$};
+  \node[input] at (57,-4) {$x_{j_1,j_3}$};
+  \node[input] at (123,-4) {$x_{j_{k-1},j_k}$};
+  \node[font=\small] at (-79,-21) {$S_1=\{1,\ldots,k\}$};
+  \node[font=\small] at (79,-21) {$S_{\binom nk}=\{j_1,\ldots,j_k\}$};
 \end{tikzpicture}
 \caption{
-$S_1, S_2, \ldots, S_{\binom{n}{k}}$ are the $\binom{n}{k}$ subgraphs in $G$ each of size $k$.
-Size of this circuit: $O\left(k^2 \cdot\binom{n}{k}\right)$.}
+$S_1, S_2, \ldots, S_{\binom{n}{k}}$ are the $\binom{n}{k}$ induced subgraphs in $G$ each of size $k$.
+Size of this circuit (replacing gates of fan-in $>2$ by trees of fan-in two gates): $O\left(k^2 \cdot\binom{n}{k}\right)$.}\label{fig:clique-naive}
 \end{figure}
 \end{trailer}
 
@@ -128,18 +105,18 @@ Size of this circuit: $O\left(k^2 \cdot\binom{n}{k}\right)$.}
 
 \subsection{Approximators}
 
-A  circuit for computing $\operatorname{CLIQUE}  (n, k),$ consisting of an OR gate $\bigvee$ of many  $S_i$'s, each of size $k$ and where each $S_i$ is an AND of the edge variables in $S_i$, as in the example above, is called an \textit{approximator} for CLIQUE($n, k)$. More formally, we have the following. 
+A circuit consisting of an OR gate $\bigvee$ of many ANDs, where the $i$th AND is an AND of the edge variables in $S_i$, as in the example above, is called an \textit{approximator} for CLIQUE$(n, k)$. More formally, we have the following.
 
 % *Do not* use the \begin{tcolorbox}[float=..] %option, unless you wish it to float around; namely %not appear sequentially as you put in in the %text. 
 
 \begin{tcolorbox}[colframe=white, colback=red!5, boxrule=0mm, sharp corners]
 \textbf{Approximators $\APPX\left(X_1, \ldots, X_m\right)$ for CLIQUE}.
-Let $V$ be a set of nodes and let $X_1,\dots,X_n\in V$ be a collection of subsets of nodes. The \emph{approximator} $\APPX\left(X_1, \ldots, X_m\right)$ is defined to be 
+Let $V$ be a set of nodes and let $X_1,\dots,X_m\subseteq V$ be a collection of subsets of nodes. The \emph{approximator} $\APPX\left(X_1, \ldots, X_m\right)$ is defined to be
 $\bigvee_{r=1}^m\bigwedge_{i<j \in X_r} x_{ij}$, with $x_{ij}$ the Boolean variables representing that there is an edge between nodes $i$ and $j$.
 Note that the $X_i$'s may have different sizes (and specifically their sizes may be different from $k$).
 \end{tcolorbox}
  
-Note that $\APPX\left(X_1, \ldots, X_m\right)(\alpha)=1$, for $\alpha\in\bits^{n\choose 2}$, precisely when in the graph $G$ over the nodes $V$ described by the assignment $\alpha$, at least one of the $X_i$ subgraphs is a clique. The idea behind the approximator is that it provides a good approximation for the CLIQUE function, in the sense that, depending on the number of sets $m$ and size of each set $X_i$, for many  input graphs it provides the correct answer.   
+Note that $\APPX\left(X_1, \ldots, X_m\right)(\alpha)=1$, for $\alpha\in\bits^{n\choose 2}$, precisely when in the graph $G$ over the nodes $V$ described by the assignment $\alpha$, at least one of the sets $X_i$ forms a clique. The idea behind the approximator is that it provides a good approximation for the CLIQUE function, in the sense that, depending on the number of sets $m$ and size of each set $X_i$, for many  input graphs it provides the correct answer.
 
 We shall also use the abbreviated notation $\APPX(\mathcal X)$ for $\APPX(X_1,\dots,X_m)$ when $\mathcal X = \{X_1,\dots,X_m\}$.
 
@@ -147,9 +124,9 @@ We shall also use the abbreviated notation $\APPX(\mathcal X)$ for $\APPX(X_1,\d
 
 \begin{trailer}{Example of simple useful asymptotic computations}
 %\begin{note} 
-Note that when $k\in(\Omega(\log n),O(n-\log n))$, $\APPX\left(S_1, \ldots, S_{n\choose k}\right)$, where $S_1,\dots,S_{n\choose k}$ are all possible subsets of size $k$ from the set of $n$ nodes $V$, is of \emph{super-polynomial size}, because $ n\choose k$ is super polynomial for $k$ in this range. For the sake of getting used to asymptotic estimates such as these, it is helpful to go over the computation in more detail, as follows.
+Note that when $\log n\le k\le n-\log n$, $\APPX\left(S_1, \ldots, S_{n\choose k}\right)$, where $S_1,\dots,S_{n\choose k}$ are all possible subsets of size $k$ from the set of $n$ nodes $V$, is of \emph{super-polynomial size}, because $ n\choose k$ is super polynomial for $k$ in this range. For the sake of getting used to asymptotic estimates such as these, it is helpful to go over the computation in more detail, as follows.
 
-We shall estimate the asymptotic behaviour of $\binom{n}{\log n} $, showing it is superpolynomial, namely, $\binom{n}{\log n} =
+For simplicity in this computation assume $\log n$ is an integer. We shall estimate the asymptotic behaviour of $\binom{n}{\log n} $, showing it is superpolynomial, namely, $\binom{n}{\log n} =
 n^{\Omega(\log n)}$. First, we observe that
 
 $$\binom{n}{k} \ge\left(\frac{n}{k}\right)^k. $$
@@ -169,12 +146,13 @@ Now, to lower bound $\binom{n}{\log n} $ we have:
 & =2^{(\log n-\log \log n) \cdot \log n} \\
 & =2^{\log^2n-\log n \cdot \log \log n} \\
 & =2^{\log ^2 n-o(\log ^2n)} \\
-& = 2^{c \log ^2 n} \text {, ~~~for some constant $c$, say, $c=1/2$} \\
+& \geq 2^{c \log ^2 n} \text {, ~for large enough $n$, say, $c=1/2$} \\
 & =\left(2^{\log n}\right)^{c \cdot \log n}=
 n^{c \log n},
 \end{aligned}
 \]
 which means that $\binom{n}{\log n}= n^{\Omega(\log n)}$.
+How about the other values of $k$ in the above range? Since $\binom{n}{k+1}/\binom{n}{k}=(n-k)/(k+1)$, the binomial coefficients increase up to the middle, and $\binom{n}{k}=\binom{n}{n-k}$. Thus, throughout this range $\binom{n}{k}\geq\binom{n}{\lfloor\log n\rfloor}$. Rounding down does not affect the conclusion, since for $n\geq4$ we have $\lfloor\log n\rfloor\geq(\log n)/2$.
 
 
 
@@ -309,22 +287,22 @@ which means that $\binom{n}{\log n}= n^{\Omega(\log n)}$.
 % 
 
 \section{Clique is hard for monotone circuits }
-The following theorem shows the naive (brute-force) way of computing the CLIQUE function with a monotone circuit shown in Figure \ref{fig:clique-naive}    cannot be improved much.
+The following theorem shows the naive (brute-force) way of computing the CLIQUE function with a monotone circuit shown in Figure \ref{fig:clique-naive}    cannot be improved to polynomial size for the choice of $k$ below.
 
 \begin{figure}
     \centering
     \includegraphics[width=0.3\linewidth]{images/RAZBOROV_Alexander.jpeg}
     \caption{Alexander Razborov. Creator: Kozloff, Robert | Credit: Photo by Robert Kozloff.
 Copyright: The University of Chicago}
-    \label{fig:enter-label}
+    \label{fig:clique-razborov}
 \end{figure}
 
 
 \begin{tcolorbox}[colframe=white, colback=blue!5, boxrule=0mm, sharp corners]
-\begin{theorem}[Razborov~\cite{Razb85}; cf.~\cite{AB87}]\label{thm:razborov} Let $k=\sqrt[4]{n}$. Then, every monotone circuit computing {\rm CLIQUE}$(n, k)$ has size $2^{\Omega(\sqrt[8]{n})}$.
+\begin{theorem}[Razborov~\cite{Razb85}; cf.~\cite{AB87}]\label{thm:razborov} Let $k=\lfloor\sqrt[4]{n}\rfloor$. Then, every monotone circuit computing {\rm CLIQUE}$(n, k)$ has size $2^{\Omega(\sqrt[8]{n})}$.
 \end{theorem}
 \end{tcolorbox}
-That is, there exists a constant $c$ such that  for large enough $n \in \mathbb{N}$, if $C_n$ computes CLIQUE$(n,k)$ then $\left|C_n\right| \geq 2^{c \cdot \sqrt[8]{n}}$.
+That is, there exists a constant $c>0$ such that  for large enough $n \in \mathbb{N}$, if $C_n$ computes CLIQUE$(n,k)$ then $\left|C_n\right| \geq 2^{c \cdot \sqrt[8]{n}}$.
 
 
 The rest of this chapter aims to prove this theorem. %\textit{Some of our exposition is taken from Papadimitriou's %textbook} \cite{Pap94}.
@@ -335,7 +313,7 @@ The rest of this chapter aims to prove this theorem. %\textit{Some of our exposi
 
 
 
-\section{Proof of monotone circuit lower bounds \Cref{thm:razborov} using the Approximation Method}
+\section{Proof of monotone circuit lower bounds \texorpdfstring{\Cref{thm:razborov}}{for CLIQUE} using the Approximation Method}
 
 
 \paragraph{Approximation Method Overview}
@@ -355,13 +333,13 @@ The upshot of the method is the following: \emph{by  way of contradiction,} cons
 More precisely, we have:  
 \begin{enumerate}
  
-\item  Given a monotone circuit $C$, we shall construct an approximator 
-$\APPX(X_1, \ldots, X_m)$ for some $m$ and $|{X}_{i}| \leq l$ (for some $l$, and for $i=1, \ldots, m$ ), that approximates $\operatorname{CLIQUE}({n}, {k})$ with \textbf{precision} that is dependent on the number of gates in $C$.
+\item  Given a monotone circuit $C$ computing CLIQUE$(n,k)$, we shall construct an approximator
+$\APPX(X_1, \ldots, X_m)$ for some $m$ and $|{X}_{i}| \leq \ell$ (for some $\ell$, and for $i=1, \ldots, m$ ), that approximates $\operatorname{CLIQUE}({n}, {k})$ with \textbf{precision} that is dependent on the number of gates in $C$.
 % =======
-% \item  Given a monotone circuit $C$, we shall construct a approximator ${\APPX}({X_1, \ldots, {X_m})}$ for some $m$ and $\left|{X}_{{i}}\right| \leq l$ (for some $l$, and for ${i}=1, \ldots, {m}$ ), that approximates $\operatorname{CLIQUE}({n}, {k})$ with \textbf{precision} that is dependent on the number of gates in $C$.
+% \item  Given a monotone circuit $C$, we shall construct a approximator ${\APPX}({X_1, \ldots, {X_m})}$ for some $m$ and $\left|{X}_{{i}}\right| \leq \ell$ (for some $\ell$, and for ${i}=1, \ldots, {m}$ ), that approximates $\operatorname{CLIQUE}({n}, {k})$ with \textbf{precision} that is dependent on the number of gates in $C$.
 % >>>>>>> f39d2195a6351cafba5750ac78532621d361fb0c
 
-\item That is, if the number of gates in $C$ is small the precision is  good, namely the approximator ${\APPX}(X_1, \ldots, X_m)$ for $\operatorname{CLIQUE}({n}, {k})$ we end up with makes \textit{few} mistakes on the $\operatorname{CLIQUE}({n}, {k})$ function (a mistake happens when the circuit  answers  ``NO" on an input that has a $k$-clique, or ``YES" on an input that has no $k$-clique).\label{it:approximation-b}
+\item That is, if the number of gates in $C$ is small the precision is  good, namely the approximator ${\APPX}(X_1, \ldots, X_m)$ for $\operatorname{CLIQUE}({n}, {k})$ we end up with makes \textit{few} mistakes on the $\operatorname{CLIQUE}({n}, {k})$ function on the two classes of inputs described below (a mistake happens when the approximator answers  ``NO'' on an input that has a $k$-clique (a \emph{false negative}), or ``YES'' on an input that has no $k$-clique (a \emph{false positive})).\label{it:approximation-b}
 
 The \textbf{approximation} (i.e., construction of an approximator for CLIQUE(${n},{k})$ given the circuit $C$) will proceed in steps, one step for each gate of the monotone circuit:
 
@@ -374,7 +352,7 @@ The \textbf{approximation} (i.e., construction of an approximator for CLIQUE(${n
 
 
 
-\item We show that every approximator ${\APPX}({X}_1, \ldots, {X_m})$ ($|{X}_i| \leq l$ for some $l$, for all $i=1, \ldots, m$ ), ought to make \textit{exponentially many errors} on the function $\operatorname{CLIQUE}(n, k)$. From \ref{it:approximation-b} above we conclude that there exists no circuit $C$ with a small number of gates, if $\ell$ and $m$ are not too big. 
+\item We show that every approximator ${\APPX}({X}_1, \ldots, {X_m})$ ($|{X}_i| \leq \ell$ for the $\ell$ chosen below, for all $i=1, \ldots, m$ ), ought to make \textit{exponentially many errors} (at least half of the inputs in one of the two classes below) on the function $\operatorname{CLIQUE}(n, k)$. From \ref{it:approximation-b} above we conclude that there exists no circuit $C$ with a small number of gates, if $\ell$ and $m$ are not too big.
 \end{enumerate}
 
 
@@ -390,13 +368,13 @@ From now on we set:
 
 $$
 \begin{aligned}
-& k=\sqrt[4]{n} \\
-& l=\sqrt[8]{n} \\
-& p \approx \sqrt[8]{n} \\
-& M=(p-1)^l \cdot l! & \approx(\sqrt[8]{n}-1)^{\sqrt[8]{n}} \cdot(\sqrt[8]{n})! \\
-& & \leq(\sqrt[4]{n})^{\sqrt[8]{n}}.
+& k=\lfloor\sqrt[4]{n}\rfloor \\
+& \ell=\lfloor\sqrt[8]{n}\rfloor \\
+& p = \lceil \ell\cdot\log n\rceil \\
+& M=(p-1)^\ell \cdot \ell! \leq (\ell^2\cdot \log n)^\ell
+ \leq (\sqrt[4]{n}\cdot\log n)^\ell.
 \end{aligned}
-$$
+$$ We take $n$ sufficiently large that $\ell\geq 2$.
 
 
 Each (hypothetical) approximator we use in the approximation is:
@@ -405,7 +383,7 @@ $$
 \APPX\left(X_1, \ldots, X_m\right)
 $$
 
-for $m \leq M$ and $\left|X_i\right| \leq l, \forall i \in[m]$.
+for $m \leq M$ and $\left|X_i\right| \leq \ell, \forall i \in[m]$.
 \end{trailer}
 
 \newcommand{\cliquenk}{\ensuremath{\operatorname{CLIQUE}(n,k)}}
@@ -415,11 +393,11 @@ for $m \leq M$ and $\left|X_i\right| \leq l, \forall i \in[m]$.
 %___________________________________________________________________
 
 Here we consider the input graphs we are going to analyse. 
-The input set to the \cliquenk\ function are \emph{all possible} binary strings of length $n\choose 2$, namely, all possible (encodings) of undirected graphs with $n$ nodes. This set is easily divided into two groups:
+The input set to the \cliquenk\ function consists of \emph{all possible} binary strings of length $n\choose 2$, namely, all possible (encodings) of undirected graphs with $n$ nodes. This set is easily divided into two groups:
 
 \begin{description}
 \item[Accept-instances:] 
-$G=(V, E)$ is a graph on $n$ modes that contains a $k$-clique.
+$G=(V, E)$ is a graph on $n$ nodes that contains a $k$-clique.
 \item[Reject-instances:]
 $G=(V, E)$ is a graph on $n$ nodes that does not contain a $k$-clique.
 \end{description}
@@ -432,7 +410,7 @@ $G=(V, E)$ is a graph on $n$ nodes that does not contain a $k$-clique.
 A crucial point is that \emph{we are going to restrict attention only to a special \textbf{subset} of all possible input graphs}. We call these special input graphs \emph{extreme graphs}. 
 
 \para{Extreme Graphs}
-We  restrict attention to only a subsets of accept and reject instances, which we call \emph{extreme graphs}. This is sufficient for the proof (and simplifies it). 
+We  restrict attention to only a subset of accept and reject instances, which we call \emph{extreme graphs}. This is sufficient for the proof (and simplifies it).
 Because extreme graphs are part of the input set, a correct circuit clearly must answer correctly on this subset. So, if we show that there must be mistakes made by small circuits on this subset of input graphs, it is immediate that there is no small monotone circuit that correctly computes \cliquenk.
 
 
@@ -441,9 +419,9 @@ Thus, our focus is on ``extreme'' cases of inputs:
 
 \begin{description}
 \item[\textbf{Positive-inputs}:] 
- $G=(V,E)$ has $n$ nodes and a $k$-clique (i.e., a set of $k$ nodes with all edges between them); while \emph{no} other edge exist in $G$ except for the $k$-clique.
+ $G=(V,E)$ has $n$ nodes and a $k$-clique (i.e., a set of $k$ nodes with all edges between them) while \emph{no} other edge exists in $G$ except for the $k$-clique.
 
-There are $\binom{x}{k}$ positive-inputs, each one is clearly an accept input to \cliquenk.
+There are $\binom{n}{k}$ positive-inputs.\par Each one is clearly an accept input to \cliquenk.
 For simplicity, we shall call these positive inputs \emph{$k$-\textbf{cliques}} (although these are special extreme cases of $k$-cliques, since we assume that all edges outside the clique are absent.) 
 
 
@@ -452,66 +430,66 @@ For simplicity, we shall call these positive inputs \emph{$k$-\textbf{cliques}} 
     \centering
     
     
-\begin{tikzpicture}[scale=0.6] % Scale down the whole picture
-    % Draw the large outer set G
-    \draw[thick, blue] (0,0) ellipse (5cm and 3cm);
-    \node[blue, above left] at (-4,2.3) {\Large $G$};
-    
-    % Label n = 12
-    \node[green, left] at (-4,0) {\Large $n=12$};
-    
-    % Inner clique of k = 6 at the center
-    \def\radius{1.2}
-    \foreach \i in {0,1,2,3,4,5} {
-        \node (v\i) at ({\radius*cos(60*\i)},{\radius*sin(60*\i)}) [blue,fill, circle, inner sep=3pt] {};
-    }
-    
-    % Connect the clique with red edges
-    \foreach \i in {0,1,2,3,4,5} {
-        \foreach \j in {0,1,2,3,4,5} {
-            \ifnum \i<\j
-                \draw[ultra thick, red] (v\i) -- (v\j);
-            \fi
-        }
-    }
-    
-    % Label k = 6
-    \node[green, below] at (0,-1.7) {\Large $k=6$};
-    
-    % Outer scattered nodes randomly placed
-    \foreach \pos in {(2,2), (-2.5,1.8), (3,-1), (-3,-2), (1.5,-2.5), (-1,2.2)} {
-        \fill[blue] \pos circle (3pt);
-    }
-    
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.5pt]
+  \draw[black!60] (0,0) ellipse (111 and 43);
+  \foreach \i in {0,...,5} \coordinate (v\i) at ({32*cos(60*\i)},{32*sin(60*\i)});
+  \foreach \i in {1,...,5} \foreach \j in {0,...,4}
+    {\ifnum\j<\i \draw (v\i)--(v\j); \fi}
+  \foreach \i in {0,...,5} \filldraw[fill=black] (v\i) circle (2.35);
+  \foreach \x in {-1,1} \foreach \u/\v in {61/21,86/0,61/-21}
+    \fill (\x*\u,\v) circle (2.55);
+  \node[font=\small] at (-96,34) {$G$};
+  \node[font=\small] at (0,-54) {$n=12,\qquad k=6$};
 \end{tikzpicture}
 
     
     
 %    \includegraphics[width=.5\linewidth]{images/clique1.png}
     \caption{Example of a \emph{positive input}: a graph whose only edges are part of a (single) $k$-clique.}
-    \label{fig:enter-label}
+    \label{fig:clique-positive}
 \end{figure}
 
 
 \item[\textbf{Negative-inputs}:] 
 
-$G=\left(V,E\right)$ has $n$ nodes and a $(k-1)$-colouring. I.e., $k-1$ independent sets (each with its own distinct colour), namely sets of nodes, such that in each set there are no edges between nodes. Moreover,  \emph{all} edges between nodes in  different independent sets are present!
-For simplicity, we shall call these negative inputs \emph{$(k-1)$-\textbf{colouring}} (although these are special extreme cases of $k-1$-colourable graphs, since we assume that all edges between independent sets are present). 
+$G=\left(V,E\right)$ has $n$ nodes and a $(k-1)$-colouring. I.e., $k-1$ possibly empty independent sets (each with its own distinct colour), namely sets of nodes, such that in each set there are no edges between nodes. Moreover,  \emph{all} edges between nodes in  different independent sets are present!
+For simplicity, we shall call these negative inputs \emph{$(k-1)$-\textbf{colourings}} (although these are special extreme cases of $k-1$-colourable graphs, since we assume that all edges between independent sets are present).
 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=.6\linewidth]{images/clique2.png}
-    \caption{Example of a \emph{negative input} (i.e., $k-1$-colouring): a graph whose all and only edges are between distinct $(k-1)$-independent sets.}
-    \label{fig:enter-label}
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.52pt,font=\small]
+  \foreach \i/\xx/\yy/\nn in {1/-48/44/2,2/51/42/2,3/85/-14/2,4/0/-49/3,5/-87/-9/3}{
+    \ifcase\i\or\def\ang{29}\or\def\ang{-28}\or\def\ang{74}\or\def\ang{0}\or\def\ang{-73}\fi
+    \begin{scope}[shift={(\xx,\yy)},rotate=\ang]
+    \draw[fill=black!5] (0,0) ellipse (26 and 10);
+    \foreach \j in {1,...,\nn}
+      \coordinate (v\i\j) at ({14*(\j-(\nn+1)/2)},0);
+    \end{scope}
+  }
+  \foreach \i/\m in {1/2,2/2,3/2,4/3,5/3}
+    \foreach \j/\n in {1/2,2/2,3/2,4/3,5/3}{
+      \ifnum\i<\j
+        \foreach \a in {1,...,\m} \foreach \b in {1,...,\n}
+          \draw[black!50,line width=.32pt] (v\i\a)--(v\j\b);
+      \fi}
+  \foreach \i/\m in {1/2,2/2,3/2,4/3,5/3} \foreach \j in {1,...,\m}
+     \filldraw[fill=black,draw=white] (v\i\j) circle (2.9);
+  \foreach \i/\xx/\yy in {1/-61/62,2/64/61,3/106/-14,4/0/-65,5/-109/-9}
+    \node at (\xx,\yy) {$\i$};
+  \node at (0,-80) {$n=12,\qquad k-1=5$};
+\end{tikzpicture}
+    \caption{Example of a \emph{negative input} (i.e., $k-1$-colouring): a graph with all and only the edges between distinct independent sets.}
+    \label{fig:clique-negative}
 \end{figure}
 
 \end{description}
 
+\newpage
 \begin{note}\
 
 \begin{enumerate}
-\item There are $(k-1)^n$ negative -inputs. (We count twice two identical graphs with colours interchanged.
+\item There are $(k-1)^n$ negative-inputs. (We count two colourings separately even if they give the same graph.)
 
 \item 
  A $(k-1)$-colouring is a negative-input for \cliquenk\ because a $k$-clique cannot be coloured by $k-1$ colours.
@@ -523,7 +501,7 @@ there exist  $k-1$ nodes with different colours) then even a \emph{single} \emph
 
 \para{False Positive and False Negative Inputs}
 
-Let $V$ be a set of $n$ nodes, and  $\APPX(\mathcal X)$ be an   approximator, with  $\mathcal X$ a collection $X_1\dots,X_m\subseteq V$ of subsets of nodes. We say that  a graph $G(V,E)$ (with $n$ nodes) is a \textbf{false positive} if $\APPX(\mathcal X)(G)=1$ while $G$ is  a $(k-1)$-colouring (and hence, not a $k$-clique). Similarly, a graph $G$ with $n$ nodes $V$ is said to be a \textbf{false negative} if $\APPX(\mathcal X)(G)=0$ while $G$ \emph{is} a $k$-clique.
+Let $V$ be a set of $n$ nodes, and  $\APPX(\mathcal X)$ be an   approximator, with  $\mathcal X$ a collection $X_1,\dots,X_m\subseteq V$ of subsets of nodes. We say that  a graph $G(V,E)$ (with $n$ nodes) is a \textbf{false positive} if $\APPX(\mathcal X)(G)=1$ while $G$ is  a $(k-1)$-colouring (and hence, not a $k$-clique). Similarly, a graph $G$ with $n$ nodes $V$ is said to be a \textbf{false negative} if $\APPX(\mathcal X)(G)=0$ while $G$ \emph{is} a $k$-clique.
 
 
 %___________________________________________________________________
@@ -556,13 +534,13 @@ Let $V$ be a set of $n$ nodes, and  $\APPX(\mathcal X)$ be an   approximator, wi
 
 
 
-What does it mean that an approximator $\APPX(\mathcal X)$ \emph{approximates} the monotone circuit C? It means that ``on most'' extreme input graphs $G$, $C(G) = \APPX(\mathcal X)(G)$, namely the approximator agrees with the actual circuit on most $G$'s. 
+What does it mean that an approximator $\APPX(\mathcal X)$ \emph{approximates} the monotone circuit $C$? It means that ``on most'' extreme input graphs $G$, $C(G) = \APPX(\mathcal X)(G)$, namely the approximator agrees with the actual circuit on most $G$'s.  We count the mistakes separately on positive and negative inputs.
 
-The approximation of the  monotone circuit $C$ that computes $\operatorname{CLIQUE}(n, k)$ is constructed  by\emph{ induction on the size of $C$,} i.e., number of $\lor, \wedge$ gates in $C$.
+The approximation of the  monotone circuit $C$ that computes $\operatorname{CLIQUE}(n, k)$ is constructed  by \emph{induction on the size of $C$}, i.e., the number of nodes in $C$.
 
 
 \begin{tcolorbox}[colframe=white, colback=gray!11, boxrule=0mm, sharp corners]
-\begin{note} Such an induction is usually called \emph{\textbf{induction on the structure of the circuit} $C$} (or \emph{structural induction}), since we are going to induce on subcircuits of $C$, assuming the induction hypothesis holds for them. Using the structure of the circuit, we shall conclude that the induction hypothesis  holds for the gate that connects those two subcircuits. The base case is showing that the induction statement holds for circuits of size 1 (i.e., singled variable circuits). The induction step is showing that the induction statement holds for $A\lor B$ assuming the induction statement holds separately for both $A$ and $B$. And similarly for the case of $A\land B$.     
+\begin{note} Such an induction is usually called \emph{\textbf{induction on the structure of the circuit} $C$} (or \emph{structural induction}), since we are going to induce on subcircuits of $C$, assuming the induction hypothesis holds for them. Using the structure of the circuit, we shall conclude that the induction hypothesis  holds for the gate that connects those two subcircuits. The base case is showing that the induction statement holds for circuits of size 1 (i.e., single variable circuits). The induction step is showing that the induction statement holds for $A\lor B$ assuming the induction statement holds separately for both $A$ and $B$. And similarly for the case of $A\land B$.
 \end{note}
 \end{tcolorbox}
 
@@ -576,14 +554,14 @@ Now, assume that $C$ is a monotone circuit we wish to build an approximation for
 \begin{trailer}
 {Approximation of the output gate of $C$ via structural induction}
 
-Recall that $\APPX({\mathcal X})$ stands for an approximator with the parameters described above $ l=\sqrt[8]{n} , p \approx \sqrt[8]{n}, M=(p-1)^l \cdot l!$.
+Recall that $\APPX({\mathcal X})$ stands for an approximator with the parameters described above, $\ell=\lfloor\sqrt[8]{n}\rfloor$, $p=\lceil \ell\cdot\log n\rceil$, $M=(p-1)^\ell \cdot \ell!$.
 For every gate $g$ in $C$ we are going to define $\gapx(g)$ to be $\APPX(\cX)$ for some sequence $\cX$ of sets of nodes, i.e., an OR of cliques $\cX$. The main challenge would be to define precisely which sets $\cX$ are used for each gate approximator, which will be done in the sequel.
 
 
 \begin{description}
 \item[\textbf{Base Approximation Step}:] 
 Input nodes $x_{ij}$. Define the approximator of $x_{ij}$  to be precisely $x_{ij}$, that is $\gapx(x_{ij}):=x_{ij}$.
-Note that $x_{ij}$ is indeed an OR of (a single) AND, namely $x_{ij}=\APPX(\{x_{ij}\})$, and so this definition is legit.
+Note that $x_{ij}$ is indeed an OR of (a single) AND, namely $x_{ij}=\APPX(\{\{i,j\}\})$, and so this definition is legit.
 
 \item[\textbf{Induction  Approximator Step}:]\
 
@@ -602,7 +580,7 @@ $\gapx(g_1\land g_2)$ from these (again, we shall do this in the sequel).
 
 
 \begin{definition}[Introducing new false positives and false negatives]\label{def:new-errors}
-Let $g_1\circ g_2$ be an $\lor$ or $\land$ gate with two incoming subcircuits $g_1$ and $g_2$, respectively (i.e., $\circ\in\{\lor,\land\}$). And let $x_{ij}$ be in input node in the circuit (with no incoming edges).
+Let $g_1\circ g_2$ be a $\lor$ or $\land$ gate with two incoming subcircuits $g_1$ and $g_2$, respectively (i.e., $\circ\in\{\lor,\land\}$). And let $x_{ij}$ be an input node in the circuit (with no incoming edges).
 \begin{itemize}
 \item 
 For \emph{every} graph $G$, whether a positive or a  negative instance, the approximator and the original function are the same:  
@@ -623,6 +601,20 @@ $$\gapx(g_1\circ g_2)(G)=0,$$ we say the approximator step \textbf{\emph{introdu
 
 Notice the  subtlety in this definition: introducing new errors here means that we do not care for errors introduced before, namely, those errors incurred  when we constructed each of the (separate) approximators for $g_1$ and $g_2$. We only count \emph{new errors introduced over the function computed by $\gapx(g_1)\circ \gapx(g_2)$}.
 
+Suppose $C$ computes \cliquenk. How do we know that \emph{every} false positive of the output approximator was introduced at some gate? Fix a negative input $G$ on which the output approximator is 1. The circuit itself outputs 0. Going from the input nodes towards the output node, consider the first gate whose value is 0 and whose approximator gives 1 on $G$. This cannot be an input node. At each of its two incoming gates the value of the approximator is at most the actual value of the gate. Hence, by monotonicity,
+\[
+ (\gapx(g_1)\circ\gapx(g_2))(G)\leq (g_1\circ g_2)(G)=0.
+\]
+But $\gapx(g_1\circ g_2)(G)=1$. This is precisely a new false positive!
+
+Now fix a positive input $G$ on which the output approximator is 0. The circuit outputs 1. Consider the first gate whose value is 1 and whose approximator gives 0. At each incoming gate the approximator gives at least the actual value of the gate. Hence
+\[
+ (\gapx(g_1)\circ\gapx(g_2))(G)\geq (g_1\circ g_2)(G)=1.
+\]
+But $\gapx(g_1\circ g_2)(G)=0$, so a new false negative was introduced here.
+
+Thus, to upper bound the number of errors of either kind at the output, it suffices to add up the numbers of new errors of this kind introduced at the gates of $C$. We count each gate once, even if its output is used by several other gates.
+
 
 %\begin{note}
 %Make sure to notice that an approximation of a gate $g_1\land g_2$ is an approximation of appx(g) AND appx(h), where we prove that the approximation of g AND h is good because it introduces on top of the errors incurred already by appx g   as well as  appx h, only few *new* errors. 
@@ -639,7 +631,7 @@ Each approximation step introduces at most $M^2 \cdot \frac{(k-1)^n}{2^p}$ false
 \end{lemma}
 
 \begin{lemma}\label{lem:new-false-negatives}
-Each approximation step introduces at most $M^2 \cdot\binom{n-l-1}{k-l-1}$ false negatives.
+Each approximation step introduces at most $M^2 \cdot\binom{n-\ell-1}{k-\ell-1}$ false negatives.
 \end{lemma}
 
 
@@ -665,26 +657,40 @@ Given these two lemmas, we can now relatively easily conclude the lower bound. T
 We use the following claim. 
 
 \begin{claim}\label{cla:internal-in-monotone-lower-bound}
- Every approximator  \APPX$\left(X_1, \ldots, X_m\right)$ with 
-  $\left|X_i\right| \leq l$ and $m \leq M$ is either identically 0, that is, an OR of \emph{zero} ANDs, which is the formula $0$ (and thus is wrong on all positive instances, namely all positive instances are false negatives in this case), or outputs 1 on at least half of the (extreme) negative instances (namely, at least half of the $(k-1)$-colouring  are false positives).
+ Every approximator  $\APPX\left(X_1, \ldots, X_m\right)$ with
+  $\left|X_i\right| \leq \ell$ and $m \leq M$ is either identically 0, that is, an OR of \emph{zero} ANDs, which is the formula $0$ (and thus is wrong on all positive instances, namely all positive instances are false negatives in this case), or outputs 1 on at least half of the (extreme) negative instances (namely, at least half of the $(k-1)$-colourings are false positives).
 
 \end{claim}
 \begin{proof}
-If $\operatorname{\APPX}\left(X_1 \ldots X_m\right)$ is not identically 0 (namely, not the OR of \emph{zero} ANDs, i.e., not the formula $0$), then it accepts at least those graphs $G$ that have cliques on at least one of the sets $X_i$, for some $i\in[m]$. The size of $X_i$ is at most $ l<k$, thus many graphs $G$ that are not $k$-cliques still have $l$-cliques, which may cause the approximator to evaluate to 1 when there is a $|X_i|$-clique on the nodes in $X_i$.
+If $\operatorname{\APPX}\left(X_1, \ldots, X_m\right)$ is not identically 0 (namely, not the OR of \emph{zero} ANDs, i.e., not the formula $0$), then it accepts at least those graphs $G$ that have cliques on at least one of the sets $X_i$, for some $i\in[m]$. The size of $X_i$ is at most $ \ell<k$. Thus, many graphs $G$ that are not $k$-cliques still have $\ell$-cliques, which may cause the approximator to evaluate to 1 when there is a $|X_i|$-clique on the nodes in $X_i$.
 
 
-In Figure \ref{fig:R(xi)}  we see an example. The subset $X_i$ is circled in green and contain four nodes. To fool the approximator to accept a $k-1$-colouring, the $k-1$-colouring should contain a clique on the four nodes in $X_i$, which means that each node in $X_i$ is assigned a different colour and hence sent to a distinct independent set. The figure shows an example where this happens: the five independent sets are circled in red, and no two nodes in $X_i$ live in the same independent set. Hence, there is a clique on all nodes in $X_i$.
+In Figure \ref{fig:R(xi)}  we see an example. The subset $X_i$ is circled in green and contains four nodes. To fool the approximator to accept a $k-1$-colouring, the $k-1$-colouring should contain a clique on the four nodes in $X_i$, which means that each node in $X_i$ is assigned a different colour and hence sent to a distinct independent set. The figure shows an example where this happens: the five independent sets are circled in red, and no two nodes in $X_i$ live in the same independent set. Hence, there is a clique on all nodes in $X_i$.
 \begin{figure}[H] 
     \centering
-    \includegraphics[width=.6\linewidth]{images/R(Xi)-lemma-cliques.png}
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.56pt,font=\small]
+  \foreach \i/\x/\y in {1/-1/1,2/1/1,3/1/-1,4/-1/-1}{
+    \draw[draw=red!64!black,fill=red!3] (\x*51,\y*23) ellipse (34 and 12);
+    \coordinate (t\i) at (\x*30,\y*23);
+    \foreach \xx/\yy in {51/26,68/20} \fill (\x*\xx,\y*\yy) circle (2.15);
+    \node at (\x*67,\y*42) {$\i$};
+  }
+  \draw[draw=red!64!black,fill=red!3] (114,0) ellipse (11 and 30);
+  \foreach \y in {-16,0,16} \fill (114,\y) circle (2.15);
+  \node at (114,38) {$5$};
+  \draw[green!42!black,line width=.88pt,dashed,rounded corners=12pt] (-41,-36) rectangle (41,36);
+  \node at (0,44) {$X_i$};
+  \draw[blue!62!black,line width=.9pt] (t1)--(t2)--(t3)--(t4)--cycle (t1)--(t3) (t2)--(t4);
+  \foreach \i in {1,...,4} \filldraw[draw=blue!62!black,fill=white,line width=1pt] (t\i) circle (3);
+\end{tikzpicture}
         \caption{Example of a $k-1$-colouring that fools an approximator that checks for a clique on  the set $X_i$. The red sets are the independent sets, the green set is $X_i$ and the blue edges are the clique formed on $X_i$ that fools the approximator $\operatorname{\APPX}\left(X_1, \ldots, X_m\right)$.}
     \label{fig:R(xi)}
 \end{figure}
 
 Let us  estimate  how many such extreme graphs exist. 
 Namely, we wish to show that there are many negative instances, i.e., $k-1$-colourings, that will nevertheless satisfy  
-$\operatorname{\APPX}\left(X_1 \ldots X_m\right)$.
-It is simple to estimate this using \emph{probability}. Consider a graph $G=(V, E)$ and  assign randomly (and independently) from among $k-1$ colours to the nodes of $G$. Let $v_1 \neq v_2 \in V$ be two nodes, then we  have
+$\operatorname{\APPX}\left(X_1, \ldots, X_m\right)$.
+It is simple to estimate this using \emph{probability}. Assign colours uniformly at random (and independently) from among $k-1$ colours to the nodes of $V$. Let $G$ be the corresponding $(k-1)$-colouring. Let $v_1 \neq v_2 \in V$ be two nodes. Then we  have
 $$
 \operatorname{Pr}\left[\text { colour of } v_1=\text { colour of } v_2\right]=\frac{1}{k-1},
 $$
@@ -693,18 +699,20 @@ because regardless of the colour $v_1$ got, there is only one colour out of $k-1
 Denote by $R\left(X_i\right)$ the event that in the random colouring of $G$, there exists a pair of nodes with the same colour in $X_i$.
 Then, 
 $$
-\operatorname{Pr}\left[R\left(X_i\right)\right] \leq \frac{\binom{|X_i |}{2}}{k-1} \leq \frac{\binom{l}{2}}{k-1} \leq \frac{1}{2}.
+\operatorname{Pr}\left[R\left(X_i\right)\right] \leq \frac{\binom{|X_i |}{2}}{k-1} \leq \frac{\binom{\ell}{2}}{k-1} \leq \frac{1}{2}.
 $$
 The first inequality from the left holds using the \emph{union bound} and the fact that there are $\binom{\mid X_i |}{2}$ pairs
 of nodes in $X_i$. See below for a recap of the union bound and basic notions from discrete probability we shall use throughout this book.
-The rightmost inequality holds because 
-$ \frac{\binom{\sqrt[8]{n}}{2}}{\sqrt[4]{n}-1}
-= \frac{\frac{\sqrt[8]{n} \cdot(\sqrt[8]{n}-1)}{2}}{\sqrt[4]{n}-1} \le \frac{\sqrt[4]{n}}{2\sqrt[4]{n}}=\frac{1}{2}.
-$
+The rightmost inequality holds because $k\geq \ell^2$ and thus
+\[
+ \frac{\binom{\ell}{2}}{k-1}
+ \leq \frac{\ell(\ell-1)}{2(\ell^2-1)}
+ = \frac{\ell}{2(\ell+1)}\leq \frac12.
+\]
 
 
 
-This means that out of all negative instances to CLIQUE $(n, k)$ (namely, all $(k-1)$-colourings with $n$ nodes), at least half of them are going to colour $X_i$ with \emph{different} colours. Hence, for these negative instances, there will be edges between all nodes in $X_i$, and thus for each of these negative instances $G$ we have $\APPX\left(X_1, \ldots, X_m\right)(G)=1$.
+This means that out of all negative instances to CLIQUE $(n, k)$ (namely, all $(k-1)$-colourings with $n$ nodes), at least half of them are going to colour $X_i$ with \emph{different} colours. Hence, for these negative instances, there will be edges between all nodes in $X_i$, and thus for each of these negative instances $G$ we have $\displaystyle{\APPX\left(X_1, \ldots, X_m\right)(G)=1}$.
 \end{proof}
 
 
@@ -715,7 +723,7 @@ This means that out of all negative instances to CLIQUE $(n, k)$ (namely, all $(
 there are $m$ possible ``bad'' events, each with probability at most $\alpha$, then the probability that at least one of the ``bad'' events occurred is at most $m\alpha$.
 \end{tcolorbox}
 
-\begin{tcolorbox}[colframe=white, colback=blue!4, boxrule=0mm, sharp corners]
+\begin{tcolorbox}[colframe=white, colback=blue!4, boxrule=0mm, sharp corners,breakable]
 \small
 %\medskip 
 %---
@@ -723,15 +731,15 @@ there are $m$ possible ``bad'' events, each with probability at most $\alpha$, t
 We recall some  basic notions from  \textbf{discrete (finite) probability}, and explain more formally the union bound in what follows.
 
 In discrete probability we consider a \emph{ Sample Space}
-$\Omega$ as a finite set of  all possible outcomes of a random experiment. The experiment is random in the sense that its outcomes are not deterministic rather hold  probabilities. 
-Each element $e$ in $\Omega$ is a possible outcome of the  random experiment, and is sometime called an \emph{atomic outcome}, and  holds a precise probability denoted $\Pr\left[e \right]$, such that:
+$\Omega$ as a finite set of  all possible outcomes of a random experiment. The experiment is random in the sense that each of its possible outcomes has a probability.
+Each element $e$ in $\Omega$ is a possible outcome of the  random experiment, and is sometimes called an \emph{atomic outcome}, and has a precise probability denoted $\Pr\left[e \right]$, such that:
 \begin{enumerate}
-\item $0\le \Pr\left[e\right]\le 1$, for all $a\in\Omega$.
+\item $0\le \Pr\left[e\right]\le 1$, for all $e\in\Omega$.
 
-\item $\Sigma_{e\in\Omega}\Pr[a]=1$.
+\item $\sum_{e\in\Omega}\Pr[e]=1$.
 \end{enumerate} 
 
-An \emph{event} is a set $E\subseteq\Omega$ of atomic outcomes. The probability of an event $E$ is naturally defined as $\Sigma_{e\in E}\Pr[e]$. 
+An \emph{event} is a set $E\subseteq\Omega$ of atomic outcomes. The probability of an event $E$ is naturally defined as $\sum_{e\in E}\Pr[e]$.
 
 
 \bigskip 
@@ -743,7 +751,7 @@ P\left(\bigcup_{i=1}^n E_i\right) \leq \sum_{i=1}^n P(E_i)
 
 Intuitively, the union bound tells us that the probability of at least one of the events \( E_1, E_2, \dots, E_n \) occurring is at most the sum of the probabilities of each individual event. This bound is useful because it is often \emph{much easier} to calculate or estimate the probabilities of \emph{individual} events than to calculate the exact probability of their union.
 
- If some events are not disjoint, their combined probability is generally less than the sum of their probabilities, so the union bound is not tight in this case. The union bound is tight (exact) if and only if the events are disjoint. Otherwise, it overestimates the probability due to double-counting overlaps among the events.
+ If some events are not disjoint, their combined probability is generally less than the sum of their probabilities, so the union bound need not be tight in this case. The union bound is tight (exact) if and only if the intersection of every two differently indexed events has probability 0. Otherwise, it overestimates the probability due to double-counting overlaps among the events.
 
 
 
@@ -751,81 +759,68 @@ Intuitively, the union bound tells us that the probability of at least one of th
 \end{tcolorbox}
 
 We are now ready to conclude the proof of \Cref{thm:razborov} (given the two lemmas \ref{lem:new-false-positives} and \ref{lem:new-false-negatives}).
-Recall that $l=\sqrt[8]{n}$ and
-let $p=\sqrt[8]{n} \cdot \log n$. 
+Recall that $\ell=\lfloor\sqrt[8]{n}\rfloor$ and $p=\lceil \ell\cdot\log n\rceil$. Hence $p-1<\ell\log n$ and $p\geq \ell\log n$.
 Thus, 
 \begin{equation}
 \label{eq:651:16}
 \begin{aligned}
 M  = 
-(p-1)^l \cdot l!
-& \leq (\sqrt[8]{n} \cdot \log n)^{\sqrt[8]{n}} \cdot \sqrt[8]{n}! \\
-& \leq (\sqrt[8]{n} \cdot \log n)^{\sqrt[8]{n}}
-\cdot \sqrt[8]{n}^{\sqrt[8]{n}} \\
-& =(\sqrt[4]{n} \cdot \log n)^{\sqrt[8]{n}}<
-\left(n^{\frac{1}{3}}\right)^{\sqrt[8]{n}}, \text{
-for large enough $n$.}
+(p-1)^\ell \cdot \ell!
+& \leq (\ell\cdot\log n)^\ell\cdot \ell^\ell\\
+& = (\ell^2\cdot\log n)^\ell \leq (\sqrt[4]{n}\cdot\log n)^\ell\\
+& < \left(n^{\frac13}\right)^\ell,\quad\text{for large enough $n$.}
 \end{aligned}
 \end{equation}
 
 
-Let $C$ be a monotone circuit computing CLIQUE$(n, \sqrt[4]{n})$.
+Let $C$ be a monotone circuit computing CLIQUE$(n,k)$.
 %
 %We apply the approximators at each gate of $C$ using structural induction to prove the following
 %\textbf{Induction Statement:} For every gate $g$ in $C$, the approximator   $\APPX(g)$  introduced 
 %
 %
-The approximator of the output gate of $C$ is written as  $\operatorname{\APPX}\left(X_1, \ldots, X_m\right)$ for some $m \leq M$ and $\left|X_i\right| \leq l$.
+The approximator of the output gate of $C$ is written as  $\operatorname{\APPX}\left(X_1, \ldots, X_m\right)$ for some $m \leq M$ and $\left|X_i\right| \leq \ell$.
 Based on the above claim, we have two cases:
 \medskip 
 
 \noindent \case 1 $\operatorname{\APPX}\left(X_1, \ldots, X_m\right) $ is identically 0. 
 Thus, the number of \emph{false negatives} $\operatorname{\APPX}\left(X_1, \ldots, X_m\right)$ has in total is the number of all possible positive instances, namely all possible $k$-cliques, which is $\binom{n}{k}$.
-By \Cref{lem:new-false-negatives},  each approximation step introduces at most $M^2\cd\binom{n-l-1}{k-l-1}$ new false negatives. Therefore,  \emph{the number of gates in  $C$\ is lower bounded by the total number of new errors introduced across all the  gates in $C$ (which is $\binom{n}{k}$), divided by the maximal number of errors introduced by each gate (which is $\le M^2\cd\binom{n-l-1}{k-l-1}$).} In other words,
+By \Cref{lem:new-false-negatives},  each approximation step introduces at most $M^2\cd\binom{n-\ell-1}{k-\ell-1}$ new false negatives. Therefore,  \emph{the number of gates in  $C$\ is lower bounded by the number of false negatives of the output approximator (which is $\binom{n}{k}$), divided by the maximal number of new false negatives introduced by each gate (which is $\le M^2\cd\binom{n-\ell-1}{k-\ell-1}$).} In other words,
 \begin{align*}
-|C| \geq \frac{\binom{n}{k}}{M^2\cd\binom{n-l-1}{k-l-1}}
+|C| \geq \frac{\binom{n}{k}}{M^2\cd\binom{n-\ell-1}{k-\ell-1}}
 & = \frac{1}{M^2}\cd
-\frac{n!}{k! (n-k)!} \cd \frac{(k-l-1)! (n-l-1-k+l+1)!}{(n-l-1)!} \\
-    &=\frac{1}{M^2}\cd \frac{n! (k-l-1)!}{k! (n-l-1)!} \\
-    & =\frac{1}{M^2}\cd  \frac{n! }{k!(n-l-1)\cdots (k-l)} \\
-    &= \frac{1}{M^2}\cd\frac{n \cdots (n-l)\cdot (k-l-1)! }{k!} \\
-    &= \frac{1}{M^2}\cd\frac{n \cdots (n-l)}{k \cdots (k-l)}
+\frac{n!}{k! (n-k)!} \cd \frac{(k-\ell-1)! (n-\ell-1-k+\ell+1)!}{(n-\ell-1)!} \\
+    &=\frac{1}{M^2}\cd \frac{n! (k-\ell-1)!}{k! (n-\ell-1)!} \\
+    & =\frac{1}{M^2}\cd  \frac{n! }{k!(n-\ell-1)\cdots (k-\ell)} \\
+    &= \frac{1}{M^2}\cd\frac{n \cdots (n-\ell)\cdot (k-\ell-1)! }{k!} \\
+    &= \frac{1}{M^2}\cd\frac{n \cdots (n-\ell)}{k \cdots (k-\ell)}
 \\
-& = \frac{1}{M^2}\cd \frac{n}{k} \cdot \frac{n-1}{k-1} \cdots \frac{n-l}{k-l},
+& = \frac{1}{M^2}\cd \frac{n}{k} \cdot \frac{n-1}{k-1} \cdots \frac{n-\ell}{k-\ell},
 \\
 \intertext{
-and since $\frac{n-i}{k-i} \geq \frac{n-l}{k}$
-for $i=0,\dots,l$ and by \Cref{eq:651:16}, we have 
+and since $\frac{n-i}{k-i} \geq \frac{n-\ell}{k}$
+for $i=0,\dots,\ell$ and by \Cref{eq:651:16}, we have
 }
- & \geq \frac{1}{M^2}
- \cd\left(\frac{n-l}{k}\right)^{l+1} \geq
-  \frac{1}{n^{2/3\cd\sqrt[8]{n}}}\cd
-  \left(\frac{n-\sqrt[8]{n}}{\sqrt[4]{n}}\right)^{\sqrt[8]{n}} \\
-& \ge
-  \left(\frac{\frac{1}{2}n}{{n^{2/3}}\cd\sqrt[4]{n}}\right)^{\sqrt[8]{n}}
-=
-  n^{\Omega(\sqrt[8]{n})}
-= 2^{\Omega(\sqrt[8]{n})}.
+ & \geq \frac{1}{M^2}\cdot\left(\frac{n-\ell}{k}\right)^{\ell+1}
+   \geq \frac{1}{n^{(2/3)\ell}}\cdot
+             \left(\frac{n/2}{\sqrt[4]{n}}\right)^{\ell}\\
+ & = \left(\frac{n^{1/12}}{2}\right)^\ell
+   \geq 2^{\Omega(\sqrt[8]{n})}.
 \end{align*}
 
 
 \medskip 
 
-\noindent\case 2 $\operatorname{\APPX}\left(X_1, \ldots, X_n\right)$ has at least $\frac{1}{2}(k-1)^n$ \emph{false positives} (half of the total number of  $(k-1)$-colourings).
+\noindent\case 2 $\operatorname{\APPX}\left(X_1, \ldots, X_m\right)$ has at least $\frac{1}{2}(k-1)^n$ \emph{false positives} (half of the total number of  $(k-1)$-colourings).
 By \Cref{lem:new-false-positives},
 each approximation step introduces at most $ M^2\cd \frac{(k-1)^n}{2^p}$
  new false positives. Therefore,  similar to the argument  in the previous case, we have:
 $$
 |C| \geq \frac{\frac{1}{2}(k-1)^n}{M^2\cd \frac{(k-1)^n}{2^p}}
 = \frac{2^p}{2 \cdot M^2}
-> \frac{2^{\log n\cd \sqrt[8]{n}}}
-    {2 \cdot \left(
-        n^{\frac{2}{3}}
-                \right)^{
-                    \sqrt[8]{n}}
-                    }
-= n^{\Omega(\sqrt[8]{n})}
-= 2^{\Omega(\sqrt[8]{n})}.
+> \frac{2^{\ell\cdot\log n}}{2\cdot n^{(2/3)\ell}}
+= \frac{n^{\ell/3}}{2}
+\geq 2^{\Omega(\sqrt[8]{n})}.
 $$
 This concludes the proof of \Cref{thm:razborov}.
 \end{proof}
@@ -841,7 +836,7 @@ It is left to prove the two lemmas  \ref{lem:new-false-positives} and \ref{lem:n
 
 Recall (see \Cref{def:new-errors}) that we aim to show that for each input gate $x_{ij}$ and each two internal gates $g_1$, $g_2$, the approximators $\gapx(x_{ij})$, 
 $\gapx(g_1\lor g_2)$ and $\gapx(g_1\land g_2)$, all defined as $\APPX(\cX)$ for some families $\cX$'s, well 
-approximate $x_{ij}$, $\gapx(g_1)\lor\gapx(g_2)$ and $\gapx(g_1)\lor\gapx(g_2)$, respectively (where, by induction, $\gapx(g_1)$ and $ \gapx(g_2)$ were already defined by $\APPX(\cX)$ and $\APPX(\cY)$, for some two families $\cX,\cY$).
+approximate $x_{ij}$, $\gapx(g_1)\lor\gapx(g_2)$ and $\gapx(g_1)\land\gapx(g_2)$, respectively (where, by induction, $\gapx(g_1)$ and $ \gapx(g_2)$ were already defined by $\APPX(\cX)$ and $\APPX(\cY)$, for some two families $\cX,\cY$).
 
 We prove the base  case of  both lemmas in one shot, as the argument is the same.  
 
@@ -852,7 +847,7 @@ We need to show that if $x_{ij}$ is an input gate, then the approximator $\gapx(
 %
 This is immediate because the approximator for the input gate $x_{ij}$ is $x_{ij}$, so no errors whatsoever are introduced.  
 
-%an easy case: We need to show an approximator $\operatorname{\APPX}(X_1, %\ldots, X_m)$ with $m \leq M$ and $\left|X_i\right| \leq l$, for %all $i \in[m]$ that approximates $g_{i j}$ (without introducing %too many errors.
+%an easy case: We need to show an approximator $\operatorname{\APPX}(X_1, %\ldots, X_m)$ with $m \leq M$ and $\left|X_i\right| \leq \ell$, for %all $i \in[m]$ that approximates $g_{i j}$ (without introducing %too many errors.
 %But the circuit $\APPX(\{i, j\})$ is $g_{i j}$ by definition. Hence, no error are introduced in this step.
 
 
@@ -875,7 +870,7 @@ This is immediate because the approximator for the input gate $x_{ij}$ is $x_{ij
 % \begin{tcolorbox}[colframe=white, colback=gray!11, boxrule=0mm, sharp corners]
 % \textbf{Induction Statement for \Cref{lem:new-false-positives} and \Cref{lem:new-false-negatives}:}
 %  Let $\APPX(g_1),\APPX(g_2)$ be two approximators for the two gates $g_1,g_2$, respectively, and let $\circ$ be either a ``$\lor$'' gate or a ``$\land$'' gate. 
-%  There exists an approximator $\APPX(g_1\circ g_2)$, that well approximates $\APPX(g_1)\circ\APPX(g_2)$, in the sense that it introduces at most $M^2 \cdot \frac{(k-1)^n}{2^p}$ false positives and at most $M^2 \cdot\binom{n-l-1}{k-l-1}$  false negatives. 
+%  There exists an approximator $\APPX(g_1\circ g_2)$, that well approximates $\APPX(g_1)\circ\APPX(g_2)$, in the sense that it introduces at most $M^2 \cdot \frac{(k-1)^n}{2^p}$ false positives and at most $M^2 \cdot\binom{n-\ell-1}{k-\ell-1}$  false negatives.
 % \end{tcolorbox}
 
 
@@ -889,12 +884,12 @@ with $\mathcal{X}=\{X_1, \ldots, X_m\}$,
 $\mathcal{Y}=\{Y_1, \ldots, Y_{m^{\prime}}\}$, $m\le M$, and $\left|X_i\right| \leq \ell $, for all $i\in[m]$, $m'\le M $ and $\left|Y_i\right| \leq \ell$, for all $i\in[m']$.
 We wish to construct   two approximators that do not introduce too many errors over  $\APPX(\mathcal{X}) \vee \APPX(\mathcal{Y})$, and $\operatorname{\APPX}(\mathcal X) \wedge 
 \operatorname{\APPX}(\mathcal Y)$, respectively,
-in the sense that they introduce at most $M^2 \cdot \frac{(k-1)^n}{2^p}$ new false positives and at most $M^2 \cdot\binom{n-l-1}{k-l-1}$  new false negatives (for both the $\lor$ and $\land$ cases).\end{tcolorbox}
+in the sense that they introduce at most $M^2 \cdot \frac{(k-1)^n}{2^p}$ new false positives and at most $M^2 \cdot\binom{n-\ell-1}{k-\ell-1}$  new false negatives (for both the $\lor$ and $\land$ cases).\end{tcolorbox}
 
 
 % In other words, our goal is to prove the following inductive statement.
 %  Let $\APPX(g_1),\APPX(g_2)$ be two approximators for the two gates $g_1,g_2$, respectively, and let $\circ$ be either a ``$\lor$'' gate or a ``$\land$'' gate. 
-%  There exists an approximator $\APPX(g_1\circ g_2)$, that well approximates $\APPX(g_1)\circ\APPX(g_2)$, in the sense that it introduces at most $M^2 \cdot \frac{(k-1)^n}{2^p}$ false positives and at most $M^2 \cdot\binom{n-l-1}{k-l-1}$  false negatives. 
+%  There exists an approximator $\APPX(g_1\circ g_2)$, that well approximates $\APPX(g_1)\circ\APPX(g_2)$, in the sense that it introduces at most $M^2 \cdot \frac{(k-1)^n}{2^p}$ false positives and at most $M^2 \cdot\binom{n-\ell-1}{k-\ell-1}$  false negatives.
 
  
 
@@ -908,7 +903,7 @@ in the sense that they introduce at most $M^2 \cdot \frac{(k-1)^n}{2^p}$ new fal
 $\lor$-gate.
 
 \textit{Naive (wrong) attempt}: $\operatorname{\APPX}(\mathcal X)
-\lor \operatorname{\APPX}(\mathcal Y)$ is approximated by $\operatorname{\APPX}(\mathcal X \cup \mathcal Y)$. That is, $\operatorname{\APPX}\left(X_1, \ldots, X_m, Y_1, \ldots, Y_m\right)$. At first glance this is a good solution because it does not introduce \emph{any} errors (why?). But there is a \textit{problem}: what if $m+m^{\prime}>M$?
+\lor \operatorname{\APPX}(\mathcal Y)$ is approximated by $\operatorname{\APPX}(\mathcal X \cup \mathcal Y)$. That is, $\operatorname{\APPX}\left(X_1, \ldots, X_m, Y_1, \ldots, Y_{m'}\right)$. At first glance this is a good solution because it does not introduce \emph{any} errors (why?). But there is a \textit{problem}: what if $m+m^{\prime}>M$?
 
 
 The solution to this problem is nontrivial. We need to cleverly \emph{reduce} the number of sets $X_1, \ldots, X_m, Y_1, \ldots, Y_{m^{\prime}}$. To do this we use a combinatorial lemma called The Sunflower Lemma, explained in what follows. 
@@ -917,9 +912,34 @@ The solution to this problem is nontrivial. We need to cleverly \emph{reduce} th
 
 \begin{figure}
     \centering
-        \includegraphics[width=0.75\linewidth]{images/sunflower-lemma.png}
-    \caption{From https://theorydish.blog/2021/05/19/entropy-estimation-via-two-chains-streamlining-the-proof-of-the-sunflower-lemma/ by Lunjia Hu}
-    \label{fig:enter-label}
+\begin{tikzpicture}[x=1pt,y=1pt,>=stealth,line width=.65pt,font=\small,
+    setoutline/.style={draw=blue!57!black},ptnode/.style={fill=blue!55!black},
+    common/.style={fill=orange!88!red,draw=orange!48!black,line width=.35pt}]
+  \node at (0,63) {\textbf{Sunflower}};
+  \node at (159,63) {\textbf{Not a sunflower}};
+  \draw[setoutline] (0,15) ellipse (19 and 34);
+  \draw[setoutline,rotate around={24:(-16,-14)}] (-16,-14) ellipse (35 and 18);
+  \draw[setoutline,rotate around={-24:(16,-14)}] (16,-14) ellipse (35 and 18);
+  \foreach \x/\y in {-6/30,5/32,-4/20,6/21,-35/-19,-26/-24,31/-21}
+      \path[ptnode] (\x,\y) circle (2.45);
+  \foreach \x/\y in {-4/-5,4/-5,0/-12}
+      \path[common] (\x,\y) circle (2.6);
+  \node[anchor=east] (p) at (-28,35) {petal};
+  \draw[->] (p.east)--(-23,35)--(-15,29);
+  \node[anchor=west] (c) at (28,16) {core};
+  \draw[->] (c.west)--(19,16)--(6,-2);
+  \begin{scope}[xshift=159pt]
+    \draw[setoutline,rotate around={50:(-4,6)}] (-4,6) ellipse (51 and 24);
+    \draw[setoutline,rotate around={-50:(4,6)}] (4,6) ellipse (51 and 24);
+    \draw[setoutline] (0,-11) ellipse (52 and 26);
+    \foreach \x/\y in {-7/27,3/31,-2/20,8/22,-32/-13,-25/-20,30/-18}
+        \path[ptnode] (\x,\y) circle (2.45);
+    \foreach \x/\y in {-4/-5,4/-5,0/-12}
+        \path[common] (\x,\y) circle (2.6);
+  \end{scope}
+\end{tikzpicture}
+\caption{The four blue nodes at the top on the right belong to two of the sets, but not to the third. Adapted from \href{https://theorydish.blog/2021/05/19/entropy-estimation-via-two-chains-streamlining-the-proof-of-the-sunflower-lemma/}{Lunjia Hu}.}
+    \label{fig:sunflower}
 \end{figure}
 
 
@@ -927,7 +947,7 @@ The solution to this problem is nontrivial. We need to cleverly \emph{reduce} th
 %Let $U$ be some universe, namely a set of elements (e.g., nodes). Let $Z=\{Z_1,\dots,Z_M\}$ be a family of sets from the universe, i.e., $Z_i\subseteq U$, for each $i$, with $M$ some natural number. %We call the family $P$ a \emph{sunflower} if  $\left\{P_1, \ldots, P_p\right\}$ called \emph{petals}, each $\left|P_i\right| \leq \ell$ where $\ell=\sqrt[8]{n}$, such that all pairs $P_i \neq P_j$ in the family share the \emph{same} intersection, called the \emph{core} of the sunflower. In other words, there is a set  $ P_i\cap P_j = Core$
 
 \begin{svgraybox}
-\begin{definition}[Sunflower] Let $U$ be some universe, namely a set of elements (e.g., nodes). Let $P=\{P_1,\dots,P_p\}$ be a family of distinct sets from the universe, i.e., $P_i\subseteq U$, for each $i$, with $p$ some natural number. 
+\begin{definition}[Sunflower] Let $U$ be some universe, namely a set of elements (e.g., nodes). Let $P=\{P_1,\dots,P_p\}$ be a family of distinct sets from the universe, i.e., $P_i\subseteq U$, for each $i$, with $p\geq 2$ an integer.
 We call the family $P$ a \emph{sunflower} if  all pairs $P_i \neq P_j$ in the family $P$ share the \emph{same} intersection, called the \emph{core} of the sunflower.
 In other words, there is a (possibly empty) set $\mathrm{core}\subseteq U$, such that for all $i\neq j$,  $ P_i\cap P_j = \mathrm{core}$.
 If $P$ is a sunflower we call the $P_i$'s the \emph{petals} of the sunflower $P$.
@@ -938,13 +958,15 @@ Note that it is okay if the core is the empty-set! This means all petals are (pa
 
 
 \begin{svgraybox}
-\textbf{Sunflower Lemma} (Erd\"os-Rado): For every $\ell, p$, let $Z$ be a family of more than $M=(p-1)^\ell \cdot \ell!$ non-empty sets each of size $\leq \ell$ (over some universe $U$). Then, $Z$ contains a sunflower of size $p$. In other words, $Z$ contains $p$ sets $\left\{P_1, \ldots, P_p\right\}$, each $P_i$ has size $\leq \ell$, that share the same core. 
+\textbf{Sunflower Lemma} (Erd\H{o}s--Rado): For integers $\ell\geq 1$, $p\geq 2$, let $Z$ be a family of more than $M=(p-1)^\ell \cdot \ell!$ distinct sets each of size $\leq \ell$ (over some universe $U$). Then, $Z$ contains a sunflower of size $p$. In other words, $Z$ contains $p$ sets $\left\{P_1, \ldots, P_p\right\}$, each $P_i$ has size $\leq \ell$, that share the same core.
 %and the intersection of every pair $P_i \neq P_j$ is fixed: $P_i %\cap P_j=P_{i'} \cap P_{j'}$, for all $i \neq j \neq i' \neq j^{\prime}$.
 \end{svgraybox}
 
 
 
 \begin{proof}[Proof of the Sunflower Lemma]
+We may assume that all sets in $Z$ have size \emph{precisely} $\ell$. Why? If a set has fewer than $\ell$ elements, add to it new elements until its size is $\ell$. Use different new elements for different sets. This way the intersection of any two sets stays precisely the same! Hence, if we find a sunflower among the enlarged sets, the corresponding original sets also form a sunflower, with the very same core.
+
 By induction on $\ell$.
 
 \Base  $\ell=1$. Thus the statement we need to show is that $p$ different singletons form a sunflower. Which is true (the core is $\varnothing$).
@@ -955,58 +977,36 @@ By induction on $\ell$.
 \case 1 If $D$ contains $\geq p$ sets then $D$ is a sunflower with an empty core, and we are done.
 
 \case 2 Otherwise, intuitively there is enough intersection to find an element that is very popular; namely, the element appears in a lot of sets in $Z$. Hence, let $E$ be the \emph{union} of all sets in $D$.
-Since $|D|<p$, i.e., $D$ contains less than $p$ sets, and each set in $D$ has size $\le \ell$, we know that $|E| \leq(p-1)\cd\ell$.
+Since $|D|<p$, i.e., $D$ contains fewer than $p$ sets, and each set in $D$ has size $\le \ell$, we know that $|E| \leq(p-1)\cd\ell$.
 
 \medskip 
 
-Moreover, $E$ intersects every set in $Z$ by assumption.
-Since $Z$ has more than $M$ sets by assumption, and each set intersects some element of $E$, there exists an element $d \in E$ that intersects $>\frac{M}{(p-1)\cd l}=(p-1)^{l-1} \cdot(l-1)!$ sets in $Z$. To see why that is so consider the following.
+Moreover, $E$ intersects every set in $Z$ by the maximality of $D$.
+Since $Z$ has more than $M$ sets by assumption, and each set contains some element of $E$, there exists an element $d \in E$ that belongs to $>\frac{M}{(p-1)\cd \ell}=(p-1)^{\ell-1} \cdot(\ell-1)!$ sets in $Z$. To see why that is so consider the following.
 
-If a set $E$ intersects all sets in a family of sets $X_1, . ., X_M$ then there is an element in $E$ that appears in $\geq \frac{M}{|E|}$ sets $X_i$.
-Otherwise, each element in $E$ appears in $<\frac{M}{|E|}$ sets $X_i$. Thus, $E$ intersects $<|E| \cdot \frac{M}{|E|}=M$ sets $X_i$, which is a contradiction to the assumption. Another way to look at this is through the pigeonhole principle: if $E$ intersects each set $X_i$, then there is a mapping from each of the $M$ sets $X_i$ to a (single) element of $E$ that occurs also in $X_i$ (in case there are several such elements choose one arbitrarily). Thus, there must be an element of $E$ with at least $\frac{M}{|E|}$ sets $X_i$ that maps to it. See  \Cref{fig:sunflower-simple-counting}  
+If a set $E$ intersects all sets in a family of sets $X_1,\ldots,X_M$ then there is an element in $E$ that appears in $\geq \frac{M}{|E|}$ sets $X_i$.
+Otherwise, each element in $E$ appears in $<\frac{M}{|E|}$ sets $X_i$. Thus, $E$ intersects $<|E| \cdot \frac{M}{|E|}=M$ sets $X_i$, which is a contradiction to the assumption. Another way to look at this is through the pigeonhole principle: if $E$ intersects each set $X_i$, then there is a mapping from each of the $M$ sets $X_i$ to a (single) element of $E$ that occurs also in $X_i$ (in case there are several such elements choose one arbitrarily). Thus, there must be an element of $E$ with at least $\frac{M}{|E|}$ sets $X_i$ that map to it. See \Cref{fig:sunflower-simple-counting}.
 
 \usetikzlibrary{positioning,calc,fit}
 
 \begin{figure}[t]
   \centering
  
-\begin{tikzpicture}[
-  scale=0.75,
-  transform shape,
-  font=\small,
-  set/.style={draw, rounded corners, inner sep=6pt, minimum width=16mm, minimum height=10mm},
-  elem/.style={draw, circle, inner sep=1.6pt},
-  arrow/.style={->, thick}
-  ]
-
-% Left: sets X_1, X_2, X_3, ..., X_M
-\node[set] (X1) {$X_{1}$};
-\node[set, below=7mm of X1] (X2) {$X_{2}$};
-\node[set, below=7mm of X2] (X3) {$X_{3}$};
-\node[below=10mm of X3] (Xdots) {$\vdots$};
-\node[set, below=10mm of Xdots] (XM) {$X_{M}$};
-
-% Right: elements of E stacked vertically
-\node[elem, right=45mm of X1] (e1) {$e_{1}$};
-\node[elem, below=6mm of e1] (e2) {$e_{2}$};
-%\node[elem, below=6mm of e2] (e3) {$e_{3}$};
-\node[below=6mm of e2] (edots) {$\vdots$};
-\node[elem, below=6mm of edots] (ek) {$e_{k}$};
-
-% Box around E and label
-\node[draw, rounded corners, fit=(e1)(ek), inner sep=10mm] (Ebox) {};
-\node[above=2mm of Ebox.north] {$E$};
-
-% Arrows (no labels), with X_2 -> e_3 and X_3 -> e_2
-\draw[arrow] (X1.east) -- (e1.west);
-\draw[arrow] (X2.east) -- (e2.west);
-\draw[arrow] (X3.east) -- (e2.west);
-\draw[arrow] (XM.east) -- (ek.west);
-
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small,>=stealth,line width=.56pt]
+  \foreach \x/\i in {0/1,40/2,80/3,208/M}{
+    \node[draw,inner sep=2pt,minimum width=24pt,minimum height=15pt] (X\i) at (\x,46) {$X_{\i}$};}
+  \node at (144,46) {$\cdots$};
+  \draw[fill=black!4,rounded corners=11pt] (-21,-13) rectangle (229,13);
+  \node at (-34,0) {$E$};
+  \foreach \x/\i/\name in {0/1/1,60/2/2,208/t/{|E|}}
+    \node[draw,circle,fill=white,minimum size=17pt,inner sep=1pt] (e\i) at (\x,0) {$e_{\name}$};
+  \node at (144,0) {$\cdots$};
+  \foreach \i/\j in {1/1,2/2,3/2,M/t} \draw[->] (X\i)--(e\j);
 \end{tikzpicture}
-\caption{}\label{fig:sunflower-simple-counting}
+\caption{Each $X_i$ is mapped to some element of $E$ that belongs to $X_i$.}\label{fig:sunflower-simple-counting}
 \end{figure}
 
+\newpage
 Consider
 
 $$
@@ -1014,25 +1014,43 @@ Z^{\prime}:=\{z \backslash\{d\} \mid z \in Z \text { and } d \in z\} .
 $$
 
 
-We know that $Z^{\prime}$ contains more than $M^{\prime}=(p-1)^{l-1} \cdot(l-1)!$ sets.
-By \emph{induction hypothesis} (since $M^{\prime}$ is "$M$ with $\ell$ decreased by one"), $Z^{\prime}$ contains a sunflower denoted $\left\{P_1, \ldots, P_p\right\}$ with $\left|p_i\right| \leq \ell-1$, for all $i$.
+We know that $Z^{\prime}$ contains more than $M^{\prime}=(p-1)^{\ell-1} \cdot(\ell-1)!$ sets.
+By \emph{induction hypothesis} (since $M^{\prime}$ is "$M$ with $\ell$ decreased by one"), $Z^{\prime}$ contains a sunflower denoted $\left\{P_1, \ldots, P_p\right\}$ with $\left|P_i\right| \leq \ell-1$, for all $i$.
 Hence, $\left\{P_1 \cup\{d\}, \ldots, P_p \cup\{d\}\right\}$ is a sunflower in $Z$.
 \end{proof}
 
 
 \para{Plucking}
- By the Sunflower Lemma, for every family of $>M$ nonempty sets, each of cardinality $\leq l$, we can find a sunflower with at least $p$ sets, assuming    
-$l=\sqrt[8]{n}$, $p =\sqrt[8]{n}\cd\log n$ and $M=(p-1)^l \cdot \ell!$.
+ By the Sunflower Lemma, for every family of $>M$ distinct sets, each of cardinality $\leq \ell$, we can find a sunflower with at least $p$ sets, assuming
+$\ell=\lfloor\sqrt[8]{n}\rfloor$, $p=\lceil \ell\cdot\log n\rceil$ and $M=(p-1)^\ell\cdot \ell!$.
 
 By \emph{plucking a sunflower} we mean the process of replacing all petals by their core, as in the following figure. 
-\includegraphics[width=.6\linewidth]{images/pluck.png}
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.55pt,font=\small,>=stealth]
+  \foreach \a/\i in {90/1,0/2,270/3,180/4}{
+    \begin{scope}[rotate=\a]
+      \draw (8,-8) .. controls (29,-23) and (46,-13) .. (46,0)
+         .. controls (46,13) and (29,23) .. (8,8);
+      \node at (31,0) {$P_\i$};
+    \end{scope}}
+  \foreach \x in {0,151} {
+    \draw[fill=black!10] (\x,0) circle (15);
+    \node at (\x,0) {core};}
+  \node at (-49,34) {4 sets};
+  \node at (151,34) {1 set};
+  \draw[->] (58,0)--node[above]{pluck}(121,0);
+\end{tikzpicture}
+\end{center}
 
 
 \begin{corollary}[Repeated plucking]
-With the parameters above, if we have $>M$ sets in a family, by repeated plucking we can reduce the number of sets to $\leq M$ (if we cannot apply plucking anymore we know by the Sunflower Lemma that the number of sets is $\leq M$).
+With the parameters above, if we have $>M$ distinct sets of size at most $\ell$ in a family, by repeated plucking we can reduce the number of sets to $\leq M$ (if we cannot apply plucking anymore we know by the Sunflower Lemma that the number of sets is $\leq M$).
 \end{corollary}
 We use the notation 
 ${\rm pluck}(Z)$ to denote the result of repeated plucking of a family $Z$ of sets, until $|Z| \leq M$.
+If there is more than one choice of a sunflower, fix the choice independently of the input graph.
+
+We replace any singleton in each of the families $\mathcal X,\mathcal Y$ by $\varnothing$ before taking unions of sets in the $\land$-approximation step. Indeed, the AND of the edge variables of a singleton and that of the empty set are both the empty AND, namely 1. Thus this does not change the function computed by the approximator.
 
 
 
@@ -1041,14 +1059,15 @@ ${\rm pluck}(Z)$ to denote the result of repeated plucking of a family $Z$ of se
 % _____________________________________________________________________
 
 We are finally ready to define precisely how to approximate OR and AND gates.
+\newpage
 \begin{definition}[Approximators for $\lor$ and $\land$ gates]
 
 \begin{description}
-\item[The approximator for $g_1\lor g_2$:] Assume that $\gapx(g_1)=\APPX(\cX)$ and $\gapx(g_2)=\operatorname{\APPX}(\cY)$. Define 
+\item[The approximator for $g_1\lor g_2$:] \mbox{}\par Assume that $\gapx(g_1)=\APPX(\cX)$ and $\gapx(g_2)=\operatorname{\APPX}(\cY)$. Define
 $$\gapx(g_1\lor g_2):=\APPX(\operatorname{pluck}(\cX \cup \cY)).$$
 
 \item[The approximator for $g_1\land g_2$:]
-Assume that $\gapx(g_1)=\APPX(\cX)$ and $\gapx(g_2)=\operatorname{\APPX}(\cY)$. Define 
+\mbox{}\par Assume that $\gapx(g_1)=\APPX(\cX)$ and $\gapx(g_2)=\operatorname{\APPX}(\cY)$. Define
 $$\gapx(g_1\land g_2):=
     \APPX
         \left(
@@ -1058,7 +1077,7 @@ $$\gapx(g_1\land g_2):=
                         \left|
                             X_i \cup Y_j
                         \right| 
-                        \leq l \text{ and } 
+                        \leq \ell \text{ and }
                         X_i \in \cX, Y_j \in \cY
                 \right\}
        \right).
@@ -1082,7 +1101,7 @@ $$
 % $$
 % \begin{aligned}
 % & (\operatorname{cc}(x) \vee \operatorname{cc}(y))(G)=0 \\
-% & \frac{\operatorname{cc}(p l u c k(x \cup y))(G)}{V \text {-approvinator }}=1
+% & \frac{\operatorname{cc}(p \ell u c k(x \cup y))(G)}{V \text {-approvinator }}=1
 % \end{aligned}
 % $$
 % 
@@ -1091,10 +1110,10 @@ $$
 % 1) a false negative:
 % 
 % A k-clique $G=(v, E)$ s.t: : $(\operatorname{cc}(x) \wedge \operatorname{cc}(y))(G)=1$
-% 2) a false positive: $c c\left(P \mid\right.$ luck $\left.\left\{x_i\left|y_i:\left|x_i \cup y_i\right| \leq l, x_i \in X, y_i \in\right\}\right\}\right)=0$
+% 2) a false positive: $c c\left(P \mid\right.$ luck $\left.\left\{x_i\left|y_i:\left|x_i \cup y_i\right| \leq \ell, x_i \in X, y_i \in\right\}\right\}\right)=0$
 % 
 % $$
-% \left.c c\left(p l u c k\left\{x_i \cup Y_j:\left|x_i \cup y_0\right| \leq l, x_i \in \chi, y_i \in\right\}\right\}\right)=1
+% \left.c c\left(p \ell u c k\left\{x_i \cup Y_j:\left|x_i \cup y_0\right| \leq \ell, x_i \in \chi, y_i \in\right\}\right\}\right)=1
 % $$
 %%%%% NOT NEEDED END
 
@@ -1104,12 +1123,12 @@ $$
 We need to show that each approximation step introduces at most $M^2 \frac{(k-1)^n}{2^p}$ false positives.
 
 
-\case 1  OR-approximator.
+\case 1  OR-approximator.\par
 We start with $\APPX\left(X_1, \ldots, X_m\right)$ and 
 $\operatorname{\APPX}\left(Y_1, \ldots, Y_{m'}\right)$ and consider a false positive introduced by
 
 $$
-\operatorname{\APPX}\left(\text{pluck}\left(X_1, \ldots, X_m, Y_1, \ldots, Y_{m^{\prime}}\right)\right) \text {. }
+\operatorname{\APPX}\left(\text{pluck}\left(\{X_1, \ldots, X_m, Y_1, \ldots, Y_{m^{\prime}}\}\right)\right) \text {. }
 $$
 
 
@@ -1120,31 +1139,60 @@ That is, a $(k-1)$-colouring $G=(V, E)$ such that,
 \end{equation}
 while 
 \begin{equation}\label{eq:960:30}
-\operatorname{\APPX}\left(\operatorname{pluck}\left(X_1, \ldots, X_m, Y_1, \ldots, Y_{m^{\prime}}\right)\right)(G)=1 .
+\operatorname{\APPX}\left(\operatorname{pluck}\left(\{X_1, \ldots, X_m, Y_1, \ldots, Y_{m^{\prime}}\}\right)\right)(G)=1 .
 \end{equation}
 
-We consider each plucking involved in \Cref{eq:960:30}, and bound from above the number of false positive introduced by this plucking. (Note that plucking is the only reason a false positive could be introduced.)
+We consider each plucking involved in \Cref{eq:960:30}, and bound from above the number of false positives introduced by this plucking. (Note that plucking is the only reason a false positive could be introduced.)
 
 
-Consider a single plucking\footnote{It is fine to consider each single plucking, and count how many errors introduced in each such plucking. The reason is that once a plucking was done, we take the core $Z$ of some sunflower; and this new set $Z$ replaces all other set in the sunflower. Then we count the number of new errors introduced. Now, this $Z$ could  be replaced again in future pluckings, and we shall count the new errors introduced again.}: 
-replace the sunflower $\left\{Z_1, \ldots, Z_p\right\}$ by its core denoted $Z$ (see \Cref{fig:pluck-stage}).
+By \Cref{eq:991:24}, the $Y_i$'s and $X_i$'s are all non-cliques in $G$. Thus, before we start plucking, the approximator answers 0 on $G$. By \Cref{eq:960:30}, after we finish plucking it answers 1.
 
-By \Cref{eq:991:24}: $Y_i$'s and $X_i$'s are all non-cliques in $G$.
-Thus, by \Cref{eq:960:30}, $Z$ \emph{is} a new  clique
-identified by the approximation and for every $i\in[p]$, the petal of $Z_i$ contains two nodes with the \emph{same colour} in $G$ (otherwise, there would have been a clique on some $Z_i$ in contrast to \Cref{eq:991:24}).
+Consider the \emph{first} plucking\footnote{It is fine to consider each single plucking, and count how many errors are introduced in each such plucking. The reason is that once a plucking was done, we take the core $Z$ of some sunflower; and this new set $Z$ replaces all sets in the sunflower. Then we count the number of new errors introduced. Now, this $Z$ could  be replaced again in future pluckings, and we shall count the new errors introduced again.} in which the answer changes from 0 to 1.
+Namely, we replace the sunflower $\left\{Z_1, \ldots, Z_p\right\}$ by its core denoted $Z$ (see \Cref{fig:pluck-stage}).
+
+Just before this plucking, none of $Z_1,\ldots,Z_p$ is a clique in $G$, since the approximator still answers 0.
+Thus, $Z$ \emph{is} a new clique
+identified by the approximation and for every $i\in[p]$, $Z_i$ contains two nodes with the \emph{same colour} in $G$ (otherwise, there would have been a clique on $Z_i$).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=.6\linewidth]{images/clique3.png}
-    \caption{Example. Here $p=6$.}
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.65pt,font=\small,
+  xset/.style={draw=blue!62!black},yset/.style={draw=magenta!68!black},
+  zset/.style={draw=green!37!black}]
+  \draw[draw=blue!55!black] (0,0) ellipse (141 and 69);
+  \node at (-122,44) {$G$};
+  \draw[xset,rotate around={-12:(-99,-19)}] (-99,-19) ellipse (28 and 17);
+  \draw[yset,rotate around={23:(-78,10)}] (-78,10) ellipse (32 and 18);
+  \node at (-100,-22) {$X_1$};
+  \node at (-76,12) {$Y_1$};
+  \draw[yset,rotate around={-6:(13,39)}] (13,39) ellipse (33 and 16);
+  \draw[yset,rotate around={11:(64,38)}] (64,38) ellipse (28 and 15);
+  \node at (8,39) {$Y_2$};
+  \node at (68,38) {$Y_3$};
+  \draw[xset,rotate around={23:(55,-26)}] (55,-26) ellipse (33 and 17);
+  \draw[xset,rotate around={35:(96,-9)}] (96,-9) ellipse (32 and 19);
+  \node at (51,-28) {$X_3$};
+  \node at (100,-6) {$X_4$};
+  \begin{scope}[xshift=-14pt,yshift=-21pt]
+    \foreach \a/\i in {112/1,52/2,-8/3,-68/4,-128/5,172/6}{
+      \begin{scope}[rotate=\a]
+        \draw[zset,fill=green!4] (9,-5) .. controls (25,-16) and (39,-11) .. (39,0)
+              .. controls (39,11) and (25,16) .. (9,5);
+        \node[inner sep=0pt] at (26,0) {$Z_{\i}$};
+      \end{scope}}
+    \draw[zset,fill=green!12!white] (0,0) circle (13);
+    \node at (0,0) {$Z$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Example. Here $p=6$, $Z_1,Z_2,Z_3\in\{X_1,\ldots,X_m\}$ and $Z_4,Z_5,Z_6\in\{Y_1,\ldots,Y_{m'}\}$ (arbitrary choice).}
     \label{fig:pluck-stage}
 \end{figure}
 
 
 We estimate the number of such $(k-1)$-colourings, using simple probability.
-For this purpose we consider the following question:\ choosing a $(k-1)$-colouring of the nodes randomly and independently, \emph{what is the probability that \uline{every} (petal of) $Z_i$ has repeated colours but the core $Z$ does not}?
+For this purpose we consider the following question:\ choosing a $(k-1)$-colouring of the nodes uniformly at random and independently, \emph{what is the probability that \uline{every} $Z_i$ has repeated colours but the core $Z$ does not}?
 
-As before, let $R(X)$ be the probability that $X$ has repeated colours.
+As before, let $R(X)$ be the event that $X$ has repeated colours.
 
 
 \begin{equation}\label{eq:monotone-crucial-inequality-for-petal-disjointness:1}
@@ -1156,31 +1204,33 @@ As before, let $R(X)$ be the probability that $X$ has repeated colours.
 \end{equation}
 by the definition of conditional probability $\operatorname{Pr}[A \land B]=\operatorname{Pr}[A \mid B] \cdot \operatorname{Pr}[B]$.
 
-Now we use crucially the fact that the petals $Z_i$'s do not have common nodes, except those in the core $Z$. This allows us to conclude that the events $R(Z_i)$, for $i\in[p]$,  that a random $(k-1)$-colouring colors two nodes with the same colour in petal $Z_i$ given $\neg R(Z)$ are \emph{independent} and hence the probability that \emph{each} petal contains a pair with the same colours decrease exponentially in the number of petals $p$; namely, the right hand side of \Cref{eq:monotone-crucial-inequality-for-petal-disjointness:1} equals
+Now we use crucially the fact that the petals $Z_i$'s do not have common nodes, except those in the core $Z$. Let us first fix the colours of the nodes in $Z$, giving them distinct colours. The sets $Z_i\setminus Z$ are pairwise disjoint and we colour their nodes independently. Hence, given these fixed colours of $Z$, the events $R(Z_i)$ are independent. But we conditioned only on $\neg R(Z)$! Does it matter which distinct colours we fixed? No, since any two such colourings of $Z$ differ only by a renaming of the colours. Thus neither the individual probabilities nor their product changes when we average over the colourings of $Z$ with no repetitions.
+
+This allows us to conclude that the events $R(Z_i)$, for $i\in[p]$,  that a random $(k-1)$-colouring colors two nodes with the same colour in petal $Z_i$ given $\neg R(Z)$ are \emph{independent} and hence the probability that \emph{each} petal contains a pair with the same colours decreases exponentially in the number of petals $p$; namely, the right hand side of \Cref{eq:monotone-crucial-inequality-for-petal-disjointness:1} equals
 \begin{align}
 & \prod_{i=1}^p \operatorname{Pr}\left[R\left(Z_i\right) \mid \neg R(Z)\right] \\
 & \leq \prod_{i=1}^p \operatorname{Pr}\left[R\left(Z_i\right)\right]\\
-\intertext{(the probability of repetition of colours is increased if we do not restrict ourselves to colourings with no repetitions in the core $Z \subseteq Z_i$)}
+\intertext{(the probability of repetition of colours cannot decrease if we do not restrict ourselves to colourings with no repetitions in the core $Z \subseteq Z_i$)}
 & \leq \frac{1}{2^p}
 \end{align}
 (because as we have seen before in \Cref{sec:Concluding-monotone-lower-bound-str-ind}, 
 $\operatorname{Pr}[R(X)] \leq \frac{1}{2}$, for $|X|\le \ell$).
 
 
-Finally, since the approximation step entails up to $\frac{2 M}{p-1}$ pluckings (each plucking decreases the number of sets by $p-1$, and there are no more than $2M$ sets when we start), the lemma holds for the $\lor$ approximation step,  because (recall the total number of $(k-1)$-colouring is  $(k-1)^n$) using the union bound
+Finally, since the approximation step entails up to $\frac{2 M}{p-1}$ pluckings (each plucking decreases the number of sets by at least $p-1$, and there are no more than $2M$ sets when we start), the lemma holds for the $\lor$ approximation step,  because (recall the total number of $(k-1)$-colourings is  $(k-1)^n$) using the union bound
 $$
 \frac{2 M}{p-1} \cdot \frac{(k-1)^n}{2^p} \leq
 M^2 \cdot \frac{(k-1)^n}{2^p}  .
 $$
 
 
-\case 2 {$\land$-gate}.  Consider now an AND approximation step of approximators $\APPX(\cX)$ and $\APPX(\cY)$. It can be broken down in three phases, as follows. 
+\case 2 {$\land$-gate}.  Consider now an AND approximation step of approximators $\APPX(\cX)$ and $\APPX(\cY)$. It can be broken down into three phases, as follows.
 
 First, we form $\APPX(\{X \cup Y: X \in \cX, Y \in \cY\})$; this introduces no false positives, because any graph in which $X \cup Y$ is a clique must have a clique in both $X$ and $Y$, and thus it was accepted by both constituent approximators. 
 
-The second phase omits from the approximator circuit several sets (those of cardinality larger than $\ell$), and can therefore introduce no false positives (because even less graphs are identified as having cliques). 
+The second phase omits from the approximator circuit several sets (those of cardinality larger than $\ell$), and can therefore introduce no false positives (because even fewer graphs are identified as having cliques).
 
-The third phase entails a sequence of fewer than $M^2$ plucking, during each of which, by the analysis of the OR case above, at most $2^{-p}(k-1)^{n}$ false positives are introduced. 
+The third phase entails a sequence of fewer than $M^2$ pluckings, during each of which, by the analysis of the OR case above, at most $2^{-p}(k-1)^{n}$ false positives are introduced.
 
 The proof of the lemma is complete,  because in both cases we introduced in total at most $ M^2 \cdot \frac{(k-1)^n}{2^p}$ false positives.
  
@@ -1190,7 +1240,7 @@ The proof of the lemma is complete,  because in both cases we introduced in tota
 %\newpage\SetWatermarkText{DRAFT}
 
 
-\para{Proof of Lemma \Cref{lem:new-false-negatives}}
+\para{Proof of \Cref{lem:new-false-negatives}}
 
 
 
@@ -1214,26 +1264,26 @@ a $k$-clique $G = (V, E)$ such that
 (\text{APX}(\mathcal{X}) \wedge \text{APX}(\mathcal{Y}))(G) = 1
 \end{equation}
 \begin{equation} \label{eq:lambda_case_2}
-\underbrace{\text{APX} \left( \text{pluck} \left\{ X_i \cup Y_i : |X_i \cup Y_i| \leq l, X_i \in \mathcal{X}, Y_i \in \mathcal{Y} \right\} \right)}_{\land-\text{approximator}} (G)= 0
+\underbrace{\text{APX} \left( \text{pluck} \left\{ X_i \cup Y_j : |X_i \cup Y_j| \leq \ell, X_i \in \mathcal{X}, Y_j \in \mathcal{Y} \right\} \right)}_{\land-\text{approximator}} (G)= 0.
 \end{equation}
 
-In the first step, we replace $\text{APX}(\mathcal{X}) \wedge \text{APX}(\mathcal{Y})$ by $\text{APX}(X \cup Y : X \in \mathcal{X}, Y \in \mathcal Y)$. 
-Hence, if $G$ is a $k$-clique and both $\mathcal{X}$ and $\mathcal{Y}$ are each cliques in $G$, it must be that $X \cup Y$ is also a clique in $G$ (because $G$, being an extreme positive instance, contains a single $k$-clique in which no edge outside the clique is present, hence if there is a clique on both $X$ and $Y$, it must be that they are both a part of a single $k$-clique, meaning all edges between nodes in $X$ and $Y$ are also present). Thus, no false negatives are introduced in this step.
+In the first step, we replace $\text{APX}(\mathcal{X}) \wedge \text{APX}(\mathcal{Y})$ by $\text{APX}(\{X \cup Y : X \in \mathcal{X}, Y \in \mathcal Y\})$.
+Hence, if $G$ is a $k$-clique and there are cliques in $G$ on $X\in\mathcal X$ and $Y\in\mathcal Y$, it must be that $X \cup Y$ is also a clique in $G$ (because $G$, being an extreme positive instance, contains a single $k$-clique in which no edge outside the clique is present, hence every node of $X$ and $Y$ belongs to the single $k$-clique, meaning all edges between nodes in $X$ and $Y$ are also present). Here we used the fact that neither $X$ nor $Y$ is a singleton. Indeed, each node of a clique of size at least two is incident to an edge, and the empty set is contained in every clique. A singleton, however, could be a node outside the $k$-clique! Thus, no false negatives are introduced in this step.
 
 \bigskip 
 
-We next delete all sets $S=X_i \cup Y_i$ larger than $l$. This introduces some false negatives, namely all $k$-cliques $G$ that contain $S$. 
+We next delete all sets $S=X_i \cup Y_j$ larger than $\ell$. This can introduce false negatives only among the $k$-cliques $G$ that contain $S$.
 
 We calculate an upper bound on these false negatives: There are precisely
 $\binom{n - |S|}{k - |S|}$
-$k$-cliques that contain $S$ (as part of the clique). Since $|S| > l$, the upper bound on the false negatives introduced by each deletion is
+$k$-cliques that contain $S$ (as part of the clique). Since $|S| > \ell$, the upper bound on the false negatives introduced by each deletion is
 \[
-\binom{n - l - 1}{k - l - 1}.
+\binom{n - \ell - 1}{k - \ell - 1}.
 \]
-Since there are $\leq M^2$ deletions of sets (because $|\mathcal X| = |\mathcal Y| \le  M$), we get that the number of false negatives introduced by a $\land$-approximation step is at most $\leq M^2 \cd\binom{n - l - 1}{k - l - 1}$.
+Finally, plucking cannot introduce any false negatives. Indeed, a set forming a clique is replaced by its core, which, being a subset, also forms a clique.
+Since there are $\leq M^2$ deletions of sets (because $|\mathcal X|\cdot|\mathcal Y| \le  M^2$), we get that the number of false negatives introduced by a $\land$-approximation step is at most $ M^2 \cd\binom{n - \ell - 1}{k - \ell - 1}$.
 \mbox{}\qed
 
   
 % Diusable watermark from this point onward
 % \SetWatermarkText{}
-

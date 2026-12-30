@@ -29,34 +29,64 @@ the maximal length (i.e., number of edges) in a path from
 a leaf to the output node.
 
 Here is an example of a circuit of depth 3:
-\begin{figure}
-    \centering
-    \includegraphics[width=0.2\linewidth]{images/depth_3_circuit.png}
-    \label{xxx}
-\end{figure}
+\begin{center}
+\begin{tikzpicture}[x=25pt,y=24pt,
+    gate/.style={circle,draw,fill=black!5,line width=.55pt,minimum size=15pt,inner sep=0pt},
+    wire/.style={->,>=stealth,line width=.56pt,shorten >=.45pt},
+    crossing/.style={wire,preaction={draw=white,-,line width=3pt,shorten <=1.5pt,shorten >=1.5pt}},
+    ac input/.style={inner sep=1.2pt}]
+  \node[ac input] (vL) at (-1,0) {$x_1$};
+  \node[ac input] (vR) at ( 1,0) {$x_2$};
+  \node[gate] (vNL) at (-1.25,1) {$\neg$};
+  \node[gate] (vNR) at ( 1.25,1) {$\neg$};
+  \node[gate] (vGL) at (-.82,2) {$\land$};
+  \node[gate] (vGR) at ( .82,2) {$\land$};
+  \node[gate] (vT)  at (0,3) {$\lor$};
+  \draw[wire] (vL) -- (vNL);
+  \draw[wire] (vR) -- (vNR);
+  \draw[wire] (vNL) -- (vGL);
+  \draw[wire] (vNR) -- (vGR);
+  \draw[wire] (vL) -- (vGR);
+  \draw[crossing] (vR) -- (vGL);
+  \draw[wire] (vGL) -- (vT);
+  \draw[wire] (vGR) -- (vT);
+\end{tikzpicture}
+\end{center}
 
 \newcommand{\complexityclass}[1]{\sf{#1}}
 \newcommand{\ACZ}{\ensuremath{\complexityclass{AC}^0}}
 
 
 Recall that we are interested in the  study of the asymptotic size of circuit families, not a single circuit. That is, we want to consider how circuit size grows when the number of inputs $n$ grows. In this chapter we shall focus on circuit families $\{C_n\}_{n=1}^\infty$
-whose number of inputs bits $n$ grows, their size $|C_n|$ grows polynomially while their depth is \emph{fixed} throughout the family, namely is a constant $c$ independent of $n$. 
+whose number of input bits $n$ grows, their size $|C_n|$ grows polynomially while their depth is \emph{fixed} throughout the family, namely is bounded by a constant $c$ independent of $n$.
 
 %The class of Boolean functions computed by such circuit families is denoted $\ACZ$, and the class of such constant depth cir
 
 %We can consider circuits of constant depth. This means that the depth of the circuit is \emph{independent of the number of inputs} $n$. In other words,  while $n$ the number of input gates can grow to infinity in the Boolean circuit family $\{C_n\}_{n=1}^\infty$, the depth of each circuit $C_n$ stays the same!
 
 
-If the depth of the circuit is constant and the fan-in of gates is at most two, then the number of functions we can compute with such constant-depth circuits is constant. For example, the number of variables (appearing as leaves, i.e., input nodes) is constant that way, so for a large enough number of inputs $n$, we will not be able to compute functions that read all the $n$ inputs. This means that the model is \emph{not  complete}: for a constant $d$, a depth-$d$ circuit cannot compute all Boolean functions over $n$ inputs for every $n \in \mathbb{N}$.
+If the depth of the circuit is constant and the fan-in of gates is at most two, then the number of variables on which the function computed by the circuit depends is bounded by a constant. Indeed, looking backwards from the output of a depth-$d$ circuit we can reach at most $2^d$ input nodes. So for a large enough number of inputs $n$, we will not be able to compute functions that read all the $n$ inputs. This means that the model is \emph{not complete}: for a constant $d$, a depth-$d$ circuit cannot compute all Boolean functions over $n$ inputs for every $n \in \mathbb{N}$.
 
 To solve this problem and make the model of constant-depth
-circuits meaningful we allow \textbf{\textit{unbounded} \emph{fan-in}} gates: unbounded fan-in AND gates: $\left(\varphi_1 \wedge \varphi_2 \wedge \ldots \wedge \varphi_\ell\right)$, and unbounded fan-in OR gates
+circuits meaningful we allow \textbf{\textit{unbounded} \emph{fan-in}} gates: unbounded fan-in AND gates: $\left(\varphi_1 \wedge \ldots \wedge \varphi_\ell\right)$, and unbounded fan-in OR gates
 $\left(\varphi_1\lor \cdots \lor \varphi_{\ell}\right)$, where the $\varphi_i$'s are circuits (of constant depth) by themselves, with possibly \emph{joint} nodes. 
-\begin{figure}
-    \centering
-    \includegraphics[width=0.2\linewidth]{images/AND.png}
-    \includegraphics[width=0.25\linewidth]{images/OR.png}
-    \caption{Illustration of unbounded fan-in AND and OR gates.}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.55pt,>=stealth,
+  gate/.style={circle,draw,fill=black!5,minimum size=15pt,inner sep=0pt},
+  wire/.style={->,shorten >=.45pt},every node/.style={inner sep=1.2pt}]
+  \foreach \shiftx/\op in {0/\land,135/\lor}{
+    \begin{scope}[xshift=\shiftx pt]
+      \node[gate] (g) at (0,34) {$\op$};
+      \foreach \xx/\v in {-44/1,-19/2,44/\ell}{
+        \node (t) at (\xx,0) {$\varphi_{\v}$};
+        \draw[wire] (t) -- (g);
+      }
+      \node at (10,0) {$\cdots$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Illustration of unbounded fan-in AND and OR gates.}
 \end{figure}
 
 
@@ -66,12 +96,12 @@ $\left(\varphi_1\lor \cdots \lor \varphi_{\ell}\right)$, where the $\varphi_i$'s
 \begin{definition}[Depth-$d$ circuit family, constant-depth family]
 \label{def:constant-depth-circuit}
 A circuit family 
-$\left\{\mathrm{C}_n\right\}_{n=1}^\infty$ with unbounded fan-in $\land,\lor$ gates and fan-in one negation gate is said to be of \emph{depth-$d$}, if the depth of $C_{n}$ is $d$, for all $n\in\N$. We denote by $\depth(C_n)$ the depth of the circuit $C_n$.
+$\left\{\mathrm{C}_n\right\}_{n=1}^\infty$ with unbounded fan-in $\land,\lor$ gates and fan-in one negation gates is said to be of \emph{depth-$d$}, if the depth of $C_{n}$ is at most $d$, for all $n\in\N$. We denote by $\depth(C_n)$ the depth of the circuit $C_n$.
 If $d$ is a constant (independent of $n$) we call $\left\{C_n\right\}_{n=1}^\infty$ a \emph{constant-depth family of circuits}.
 \end{definition}
 
 \textbf{Notation}: \ACZ\ denotes the complexity class 
-consisting of all the functions $f:\{0,1\}^* \rightarrow\{0,1\}$ computable by  constant-depth circuit families  (equivalently, all decision problem decidable by \ACZ\ circuit families).
+consisting of all the functions $f:\{0,1\}^* \rightarrow\{0,1\}$ computable by polynomial-size constant-depth circuit families  (equivalently, all decision problems decidable by \ACZ\ circuit families).
 
 \para{Alternating Formulas}
 
@@ -81,7 +111,27 @@ We are going to use the following ``normal-form'' for constant-depth circuits. T
 
 A Boolean circuit is said to be an \emph{alternating  formula} if it is a formula (i.e., the underlying circuit graph is a tree), and every OR gate is followed by an AND gate followed by an OR gate, etc. Moreover, all negations in an alternating formula are pushed to the bottom of the circuit: that is, a negation node can only be connected to an input node (and that input node is not connected to any other node except a negation node). 
 Here is an illustration:
-\includegraphics[width=0.3\textwidth]{image004.png}
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.55pt,>=stealth,
+  gate/.style={circle,draw,fill=black!5,minimum size=15pt,inner sep=0pt},
+  wire/.style={->,shorten >=.45pt},every node/.style={inner sep=1.2pt}]
+  \node[gate] (out) at (0,80) {$\lor$};
+  \foreach \a/\xx in {l/-64,c/0,r/64}{
+    \node[gate] (\a) at (\xx,52) {$\land$};
+    \draw[wire] (\a) -- (out);
+  }
+  \foreach \a/\xx/\v in {l/-82/1,c/18/3,r/82/1}{
+    \node[gate] (neg) at (\xx,26) {$\neg$};
+    \node (var) at (\xx,0) {$x_{\v}$};
+    \draw[wire] (var) -- (neg);
+    \draw[wire] (neg) -- (\a);
+  }
+  \foreach \a/\xx/\v in {l/-46/2,c/-18/1,r/46/3}{
+    \node (var) at (\xx,0) {$x_{\v}$};
+    \draw[wire] (var) -- (\a);
+  }
+\end{tikzpicture}
+\end{center}
 
 
 % Always give a unique label
@@ -90,9 +140,9 @@ Here is an illustration:
 % use \sectionmark{}
 % to alter or adjust the section heading in the running head
 
-For simplicity, we can assume that a constant-depth circuit has two types of inputs: every variables $x_i$ has a negative copy $\overline x_i$ (thus, getting rid of the need to specify a negation gate explicitly).  
+For simplicity, we can assume that a constant-depth circuit has two types of inputs: every variable $x_i$ has a negative copy $\overline x_i$ (thus, getting rid of the need to specify a negation gate explicitly).
 
-Note that in an alternating formula every \emph{layer} (equivalently, \emph{level}) of the circuit, namely, nodes of a given depth $l$, are all of the same type: either all $\land$, all $\lor$ or all input variables (positive or negative).
+By adding dummy gates of fan-in one we shall make all paths from a leaf to the output of the same length, counting a variable or its negation as a leaf. Note that in such an alternating formula every \emph{layer} (equivalently, \emph{level}) of the circuit, namely, nodes of a given depth $l$, are all of the same type: either all $\land$, all $\lor$ or all input variables (positive or negative).
 
 
 
@@ -100,15 +150,15 @@ We shall assume that all \ACZ\ circuits are alternating formulas:
 
 
 \begin{tcolorbox}[colframe=white, colback=gray!11, boxrule=0mm, sharp corners]
- \textbf{Important:} From now on, when speaking about constant-depth circuits (i.e., \ACZ\ circuits), we assume by default the fan-in of $\lor, \land$ gates  is \emph{unbounded} ($\neg$ has fan-in one), and the circuits are \emph{alternating formulas}, and the \textbf{depth} is defined as maximal number of alternations between $\land$ and $\lor$ gates (or vice versa), namely the number of layers in the formula,  excluding the bottom layer which contains only the input variables (positive or negative).  
+ \textbf{Important:} From now on, when speaking about constant-depth circuits (i.e., \ACZ\ circuits), we assume by default the fan-in of $\lor, \land$ gates  is \emph{unbounded} ($\neg$ has fan-in one), and the circuits are \emph{alternating formulas}, and the \textbf{depth} is defined as the number of layers of $\land,\lor$ gates in the formula,  excluding the bottom layer which contains only the input variables (positive or negative).
 \end{tcolorbox}
 
 \begin{exercise}
-Show that every depth-$d$ circuit can be transformed into an alternating formula of depth-$O(d)$ circuit and with all negation gates on the leaves, with a polynomial size increase only.
+Show that every depth-$d$ circuit, for constant $d$, can be transformed into an alternating formula of depth at most $d$ with all negations on the leaves, with a polynomial size increase only.
 
 \noindent---
 
-\noindent{\small Hint: we can "unwind" the circuit into a formula (a tree; that is, if we used a subcircuit more than once [namely, it has out-degree more than 1], we copy this subcircuit for each such usage). Because the depth is constant this will increase the size of the circuit by at most a polynomial (exponential in a constant---i.e., polynomial). To make the formula alternating, first push all the negation to the bottom, using \emph{de Morgan rules}. And then, add dummy edges and gates to make every path from leaf to the output gate alternating between OR and AND. These all incur a polynomial increase in size.
+\noindent{\small Hint: we can ``unwind'' the circuit into a formula (a tree; that is, if we used a subcircuit more than once [namely, it has out-degree more than 1], we copy this subcircuit for each such usage). If the size of the circuit is $S$, we get size $S^{O(d)}$ (we can first eliminate repeated wires into the same gate). To make the formula alternating, first push all the negations to the bottom, using \emph{de Morgan rules}. Merge an AND followed by an AND, and similarly for OR. And then, add dummy gates of fan-in one at the bottom of the shorter paths, so that every path has $d$ gates alternating between OR and AND.
 }
 \end{exercise}
 
@@ -124,15 +174,15 @@ The function PARITY determines the parity of the total number of ones in the inp
 
 \begin{tcolorbox}[colframe=white, colback=gray!11, boxrule=0mm, sharp corners]
 $
-\Parity(x_1,\dots,x_n): =
+\Parity(x_1,\dots,x_n):=
 \begin{cases} 
-1 & \text{if the number of 1's in } (x_1, x_2, \dots, x_n) \text{ is odd}, \\
-0 & \text{if the number of 1's in } (x_1, x_2, \dots, x_n) \text{ is even}.
+1 & \text{if the number of 1's is odd}, \\
+0 & \text{if the number of 1's is even}.
 \end{cases}
 $
 \end{tcolorbox}
 
-Equivalently, $\Parity$ is defined as the XOR of the input bits, denoted $x_1\parity\cdots\parity x_n$. Another equivalent definition is using modulus: $x_1+\cdots+x_n = 1 \mod 2$.
+Equivalently, $\Parity$ is defined as the XOR of the input bits, denoted $x_1\parity\cdots\parity x_n$. Another equivalent definition is using modulus: $\Parity_n(x_1,\dots,x_n)=(x_1+\cdots+x_n)\bmod 2$.
 
 We denote by $\Parity_n$ the \Parity\ function restricted to inputs of length precisely $n$.
 
@@ -142,16 +192,15 @@ The main result in this chapter is the following:
 \begin{tcolorbox}[colframe=white, colback=blue!11, boxrule=0mm, sharp corners]
 \begin{theorem}[\ACZ\ lower bound for \Parity]
 \label{thm:ACZ-lower bound}
-Every circuit family of depth-$d$ computing the $\Parity_n$ function requires size $2^{\Omega\left(n^{\nicefrac{1}{(d-1)}}\right)}$.
+For every fixed $d\geq 2$, every circuit family of depth-$d$ computing the $\Parity_n$ function requires size $2^{\Omega\left(n^{1/(d-1)}\right)}$.
 \end{theorem}
 \end{tcolorbox}
 
 
 
-Note: this means that if $d$ is constant, then the size lower bound is exponential: $2^{\Omega\left(n^{\nicefrac{1}{(d-1)}}\right)}=
-2^{\Omega\left(n^k\right)}$, for some constant $0<k<1$.
+Note: this means that if $d$ is constant, then the size lower bound is exponential: $2^{\Omega(n^{1/(d-1)})}=2^{\Omega(n^c)}$, for some constant $0<c\leq 1$.
 
-The theorem is a consequence of the fact that every function in \ACZ\ can be reduced to a constant function by setting relatively few variables to constants.
+The theorem is a consequence of the fact that a sufficiently small constant-depth circuit can be reduced to a constant function while still leaving some variables free.
 The proof uses the Random Restriction Method described in the sequel.
 
 \section{The Skeleton of the Lower Bound Argument}
@@ -159,10 +208,43 @@ The proof uses the Random Restriction Method described in the sequel.
 
 
 \begin{tcolorbox}[colframe=white, colback=gray!5, boxrule=0mm, sharp corners]
-\textbf{Upshot of argument}: The idea is to randomly restrict (assign) the variables of the circuit (of which we want to show it cannot compute \Parity). If the circuit is small, such a restriction collapses (gradually, layer-by-layer) the depth of the circuit to a depth-2 circuit. If the depth of the initial circuit was constant, this gradual step-by-step depth reduction needs to be done only for a constant many times. If we made random assignments (restrictions) only for a constant many times, we can rest assure (assuming each step did not assign too many variables) that with high probability we have not assigned (i.e., fixed) too many variables. Hence, with high probability the function $\Parity$ under these restrictions still has a lot of free variables. But such $\Parity$ with sufficiently many free variables cannot have small depth 2 circuits (this we show by an auxiliary elementary argument).
+\textbf{Upshot of argument}: The idea is to randomly restrict (assign) the variables of the circuit (of which we want to show it cannot compute \Parity). If the circuit is small, such a restriction collapses (gradually, layer-by-layer) the depth of the circuit to a depth-2 circuit. If the depth of the initial circuit was constant, this gradual step-by-step depth reduction needs to be done only for a constant many times. We shall make sure that at each step enough variables stay free. But $\Parity$ on these free variables (or its negation) cannot be computed by a depth-2 circuit with small bottom fan-in (this we show by an auxiliary elementary argument).
 \end{tcolorbox}
 
-\includegraphics[width=0.9\textwidth]{images/image007.png}
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,>=stealth,line width=.55pt,font=\small,
+  ac tag/.style={font=\footnotesize,inner sep=1pt},
+  ac mark/.style={draw=blue!30!black,fill=blue!4,rounded corners=6pt}]
+  % Number the free inputs first, for ease of illustration.
+  \draw[fill=black!4] (-70,0) -- (0,69) -- (70,0) -- cycle;
+  \node at (0,24) {$C$};
+  \draw[->] (0,69)--(0,80) node[above,ac tag] {output};
+  \draw (-73,0) -- (-77,0) -- (-77,69) -- (-73,69);
+  \node[anchor=east,ac tag,align=center] at (-81,34.5) {depth $d$\\(constant)};
+  \draw[ac mark] (1,-21) rectangle (72,-6);
+  \foreach \xx/\v in {-62/1,-14/{k'},14/{k'+1},62/n}{
+    \draw[->] (\xx,-8)--(\xx,0);
+    \node at (\xx,-14) {$x_{\v}$};
+  }
+  \foreach \xx in {-38,40}{\node at (\xx,-14) {$\cdots$};}
+  \node[ac tag,align=center] at (-38,-36) {leave free\\$\rho(x_i)=*$};
+  \node[ac tag,align=center] at (37,-36) {assign at random\\$\rho(x_i)\in\{0,1\}$};
+  \draw[->,line width=.75pt] (57,32) -- node[above] {$\rho$} (93,32);
+  \begin{scope}[xshift=-14pt]
+  \draw[fill=black!4] (108,0) -- (149,32) -- (190,0) -- cycle;
+  \node at (149,12) {$C'$};
+  \draw[->] (149,32)--(149,43) node[above,ac tag] {output};
+  \draw (193,0) -- (197,0) -- (197,32) -- (193,32);
+  \node[anchor=west,ac tag] at (200,16) {depth $2$};
+  \foreach \xx/\v in {124/1,174/{k'}}{
+    \draw[->] (\xx,-8)--(\xx,0);
+    \node at (\xx,-14) {$x_{\v}$};
+  }
+  \node at (149,-14) {$\cdots$};
+  \node[ac tag,align=center] at (149,-36) {$k'$ free variables\\$C'\equiv C\rst_{\rho}$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
 
 
 \begin{note} Notice the similarity with the monotone circuit lower bound proof: we use structural induction on the circuit purported to correctly compute \Parity. \end{note}
@@ -174,9 +256,9 @@ Here are the main steps of the argument with slightly more detail.
 
 \begin{enumerate}
 \item By  way of contradiction, start with a purported small depth-$d$ circuit $C$ for $\Parity_n$.
-We are going to assign to some of the input variables of the circuit $C$ (and hence, implicitly also to the function $\Parity_n$ that the circuit  allegedly  computes), random 0,1 values. We show the result of these assignments leads to conflicting effects: with high probability  the circuit restricted to these randomly chosen partial assignments becomes a circuit that computes a very simple function; but on the other hand,  the function that survives after all these restrictions is still the $\Parity$ function (only of a somewhat smaller number of variables) and so it is easy to show that such a simple circuit cannot compute this function.
+We are going to assign to some of the input variables of the circuit $C$ (and hence, implicitly also to the function $\Parity_n$ that the circuit  allegedly  computes), random 0,1 values. We show the result of these assignments leads to conflicting effects: for some such assignment the circuit restricted to these randomly chosen partial assignments becomes a circuit that computes a very simple function; but on the other hand,  the function that survives after all these restrictions is still the $\Parity$ function or its negation (only of a somewhat smaller number of variables) and so it is easy to show that such a simple circuit cannot compute this function.
 
-\item Let $\overline x$ be $n$ variables $x_1,\dots,x_n$. Pick a random assignment $\rho_0: \overline x \rightarrow\{0,1, *\}^n$ with ``$x_i \rightarrow *$'' meaning that $x_i$ is \emph{un-assigned}, namely, stays a \emph{free} variable. We make sure that enough $x_i$'s stay  free, as this is crucial to get our contradiction.
+\item Let $\overline x$ be $n$ variables $x_1,\dots,x_n$. We shall use random assignments $\rho: \overline x \rightarrow\{0,1, *\}$ with ``$x_i \rightarrow *$'' meaning that $x_i$ is \emph{un-assigned}, namely, stays a \emph{free} variable. At each step we make sure that enough $x_i$'s stay  free, as this is crucial to get our contradiction.
 \label{it:two-165}
 
 \item Depth Reduction Step: 
@@ -184,31 +266,33 @@ We are going to assign to some of the input variables of the circuit $C$ (and he
 %%\not\equiv 0$;
 
 \begin{enumerate}
-\item 
-If $C$ is a small circuit then the \emph{function} computed by $C\rst\rho_0$, namely the restriction of $C$ to the assignment $\rho_0$, has a depth  $d-1$ circuit of small size. 
+\item We first pick a restriction $\rho_0$ to decrease the fan-in at the bottom layer to at most $k$, for some small $k$, without decreasing the depth.
+\item If $d>2$, we then pick a further restriction $\rho_1$ so that the \emph{function} computed by $C\rst_{\rho_0\rho_1}$ has a depth $d-1$ circuit with bottom fan-in still at most $k$.
 
 \item
-Sequentially we assign new further random restrictions $\rho_1,\dots,\rho_{d-3}$
- (extending $\rho_0$) so that we reduce the depth of $C$ by 1 each time, until the depth is 2.
+We continue in this way, reducing the depth by 1 each time, until the depth is 2. So after $\rho_0$ we make $d-2$ further restrictions $\rho_1,\dots,\rho_{d-2}$ (none if $d=2$).
 \end{enumerate}
 
 \item 
-At this point, we end up with a circuit $C^{\prime}$ of depth 2, namely a $k$-DNF or a $k$-CNF, for some small $k$ that computes the function 
-$\Parity_n\rst\rho_0\rho_2\ldots\rho_{d-3}$.
+At this point, we end up with a circuit $C^{\prime}$ of depth 2, namely a $k$-DNF or a $k$-CNF, that computes the function
+$\Parity_n\rst_{\rho_0\rho_1\ldots\rho_{d-2}}$.
 
 \item
 We now use an auxiliary statement to reach a contradiction: since we made sure that each assignment $\rho_i$ leaves enough variables free, 
-$\Parity_n\rst_{\rho_0\rho_2\ldots\rho_{d-3}}$ is the PARITY function on $k'$ variables, i.e., $\Parity_{k'}$. But this is still a relatively "complex" function:
-in particular, it is a very simple argument to show that there are no $k$-CNF formulas for $\Parity_{k'}$, whenever $k'>k$, which will conclude the argument.
+the restricted function is the PARITY function on $k'$ variables, i.e., $\Parity_{k'}$, or its negation (depending on whether the number of variables assigned 1 is even or odd). But this is still a relatively ``complex'' function:
+in particular, it is a very simple argument to show that neither function has a $k$-CNF or a $k$-DNF, whenever $k'>k$, which will conclude the argument.
 \label{it:final-step:269}
 \end{enumerate}
 
 
-\begin{figure}
+\begingroup
+\setlength{\intextsep}{6pt}
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.4\textwidth]{images/hastad-sitter-600.jpg}
     \caption{Johan H\aa stad}
 \end{figure}
+\endgroup
 
 
 \subsection{Depth Reduction Step: the Switching Lemma}
@@ -216,33 +300,103 @@ in particular, it is a very simple argument to show that there are no $k$-CNF fo
 We shall use the following notation.
 \begin{itemize}
     \item \textit{Boolean (propositional) variables:} \(x_1, x_2, \ldots \).
-    \item \textit{Literals:} \(x_i\) or \(\neg x_i\) (i.e., a variables or its negation).\\
+    \item \textit{Literals:} \(x_i\) or \(\neg x_i\) (i.e., a variable or its negation).\\
     (We sometimes write a negation of a variable  \(x_i\) as $\overline {x_i}$.)
     \item \textit{Clause:} A disjunction of literals.\\
     Example: \((x_1 \lor \neg x_2 \lor x_3)\)
     \item \textit{CNF:} Conjunctive Normal Form formula, namely a conjunction  of clauses.\\
     Example: \((x_1 \lor \neg x_2 \lor x_3) \land (x_1 \lor x_4 \lor x_5) \land (x_2 \lor \neg x_7 \lor \neg x_{20} \lor \neg x_{102})\)
-    \item \textit{DNF:} Disjunction Normal Form formulas, namely a disjunction of ANDs of literals (an AND of literals is sometimes called \emph{a term}.\\
-    Example: \((x_1 \land x_4 \land x_7) \lor (x_8 \land \neg x_9 \land x_{10}) \lor (x_3 \lor \neg x_2)\)
+    \item \textit{DNF:} Disjunctive Normal Form formula, namely a disjunction of ANDs of literals (an AND of literals is sometimes called \emph{a term}).\\
+    Example: \((x_1 \land x_4 \land x_7) \lor (x_8 \land \neg x_9 \land x_{10}) \lor (x_3 \land \neg x_2)\)
     \item \textit{$t$-clause:} A clause with at most \(t\) literals.\\
     Example: 3-clause: \((x_1 \lor \neg x_2 \lor x_7)\)
     \item \textit{$t$-CNF:} A CNF with all clauses being \(t\)-clauses.
-    \item \textit{$s$-DNF:} A DNF with all terms  having at most \(s\) literals.
+    \item \textit{$s$-DNF:} A DNF with all terms  having at most \(s\) literals. We allow also the constants 0 and 1 (an empty disjunction is 0, an empty conjunction is 1).
 \end{itemize}
 
+% Keep the figures with their explanations when a page is nearly full.
+\newcommand{\ACpagebreak}{\par\ifdim\pagetotal>.70\textheight\newpage\fi}
 
 The below figure illustrates a single Depth Reduction Step. Such a step is also called  ``switching'', as it switches a $t$-CNF into an $s$-DNF, or vice versa.
 
-\includegraphics[width=0.7\textwidth]{images/image008.png}
+\par\medskip
+{\centering
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.55pt,>=stealth,font=\small,
+    gate/.style={circle,draw,fill=white,minimum size=13pt,inner sep=0pt},
+    ac group/.style={draw=blue!35!black,fill=blue!3,rounded corners=12pt},
+    wire/.style={->,shorten >=.4pt},
+    ac tag/.style={inner sep=1pt,font=\footnotesize}]
+  % A clause (respectively, term) with its literals and its fan-in.
+  \newcommand{\ACfan}[6]{%
+    \begin{scope}[xshift=#1pt]
+      \node[gate] (#2) at (0,21) {$#3$};
+      \node[ac tag] (l) at (-18,0) {$#4$};
+      \node[ac tag] (r) at (18,0) {$#5$};
+      \node[ac tag] at (0,0) {$\cdots$};
+      \draw[wire] (l)--(#2);
+      \draw[wire] (r)--(#2);
+      \node[ac tag] at (0,-12) {$\underbrace{\hspace{47pt}}_{\leq #6}$};
+    \end{scope}}
+  \newcommand{\ACterms}{%
+    \ACfan{-96}{a}{\land}{x_2}{\bar x_9}{s}
+    \ACfan{-36}{b}{\land}{\bar x_4}{x_{31}}{s}
+    \ACfan{36}{c}{\land}{\bar x_2}{x_{18}}{s}
+    \ACfan{96}{d}{\land}{\bar x_{13}}{x_{17}}{s}}
+  \newcommand{\ACgroups}[3]{%
+    \node[gate,fill=black!6] (out) at (0,73) {$\lor$};
+    \foreach \xx/\name in {-66/leftgate,66/rightgate}{
+      \begin{scope}[xshift=\xx pt]
+        \draw[ac group] (-63,-24) rectangle (63,55);
+        \node[gate] (\name) at (0,44) {$#1$};
+        \node[ac tag] at (-35,44) {$#2$-#3};
+        \draw[wire] (\name)--(out);
+        \node[ac tag] at (0,21) {$\cdots$};
+      \end{scope}
+    }
+    \node[ac tag] at (0,59) {$\cdots$};}
+  \newcommand{\ACjoin}{%
+    \foreach \v/\w in {a/leftgate,b/leftgate,c/rightgate,d/rightgate}
+      \draw[wire] (\v)--(\w);}
+  \newcommand{\ACdepth}[2]{%
+    \draw (-135,-21)--(-139,-21)--(-139,#1)--(-135,#1);
+    \node[ac tag,anchor=east,align=center] at (-142,{(#1-21)/2}) {depth\\$#2$};}
+  \ACgroups{\land}{t}{CNF}
+  \ACfan{-96}{a}{\lor}{x_1}{\bar x_7}{t}
+  \ACfan{-36}{b}{\lor}{\bar x_3}{x_{21}}{t}
+  \ACfan{36}{c}{\lor}{\bar x_4}{x_{11}}{t}
+  \ACfan{96}{d}{\lor}{x_8}{x_{13}}{t}
+  \ACjoin
+  \ACdepth{79}{3}
+  \draw[->,line width=.8pt] (0,-28)--(0,-43);
+  \node[ac tag,anchor=west] at (6,-35) {Switch each $t$-CNF to an $s$-DNF under $\rho$.};
+  \begin{scope}[yshift=-127pt]
+    \ACgroups{\lor}{s}{DNF}
+    \ACterms
+    \ACjoin
+    \ACdepth{79}{3}
+    \draw[->,line width=.8pt] (0,-28)--(0,-43);
+    \node[ac tag,anchor=west] at (6,-35) {Merge the $\lor$ gates.};
+  \end{scope}
+  \begin{scope}[yshift=-231pt]
+    \draw[ac group] (-129,-24) rectangle (129,56);
+    \node[gate] (merged) at (0,46) {$\lor$};
+    \node[ac tag] at (-88,44) {one $s$-DNF};
+    \ACterms
+    \foreach \v in {a,b,c,d} \draw[wire] (\v)--(merged);
+    \foreach \xx in {-66,0,66} \node[ac tag] at (\xx,21) {$\cdots$};
+    \ACdepth{56}{2}
+  \end{scope}
+\end{tikzpicture}
+\par}
 
-\begin{note} We can always turn a $t$-CNF into an $s$-DNF for some \textit{big} $s$ (by distributing out \(\lor, \land\) using de Morgan's rules).
-But then we've not maintained the invariant that the bottom level has fan-in \(\leq s\) (namely, \(s\) is small enough).
-In other words, we will end up with a depth-2 circuit, but of huge size computing \(f\rst_\rho\). This will not give us a contradiction since every function is computable by an exponential-size depth-2 circuit.
+\ACpagebreak
+\begin{note} We can always turn a $t$-CNF into an $s$-DNF for some \textit{big} $s$ (by distributing $\land$ over $\lor$).
+But then $s$ may be large, and the resulting depth-2 circuit may be of huge size. This will not give us a contradiction since every function is computable by an exponential-size depth-2 circuit.
 \end{note}
 
 \para{Examples of Assignments and their Consequences}
 \emph{How can we  turn a $t$-CNF into an $s$-DNF while keeping $s$ small}?
-We can turn the $t$-CNF to a (general) DNF using de Morgan rules (just distribute $\wedge$ over $\vee$), for example
+We can turn the $t$-CNF to a (general) DNF using distributivity (just distribute $\wedge$ over $\vee$), for example
 \[
 (x_1 \vee \bar{x}_2) \wedge (x_3 \vee \bar{x}_4) \equiv (x_1 \wedge x_3) \vee (x_1 \wedge \bar{x}_4) \vee (\bar{x}_2 \wedge x_3) \vee (\bar{x}_2 \wedge \bar{x}_4),
 \]
@@ -257,11 +411,11 @@ Consider the following DNF:
 
 Assigning $1$ to $x_2$:
 \[
-(x_1 \wedge x_3 \wedge \bar{x}_5 \wedge \bar{x}_8) \vee ( \dots \wedge \bar{x}_9 \wedge \dots )
+(x_1 \wedge \bar{x}_3 \wedge \bar{x}_5 \wedge \bar{x}_8) \vee ( \dots \wedge \bar{x}_9 \wedge \dots ) \lor \dots
 \]
 Assigning $1$ to $x_9$:
 \[
-(x_1 \wedge x_3 \wedge \bar{x}_5 \wedge \bar{x}_8) \vee \underbrace{( \dots\wedge 0 \wedge \dots)}_{\text{false}} 
+(x_1 \wedge \bar{x}_3 \wedge \bar{x}_5 \wedge \bar{x}_8) \vee \underbrace{( \dots\wedge 0 \wedge \dots)}_{\text{false}}  \lor \dots
 \]
 
 
@@ -284,8 +438,8 @@ Assigning $1$ to $x_9$:
 \end{enumerate}
 \end{note}
 
-But how can we choose the assignment of $0$ and $1$'s to variables that guarantees eliminating all the large conjuncts, without fixing all the variables in the DNF formula (recall that by \Cref{it:two-165} above we need to keep sufficiently many variables $x_i$ free)?
-The idea is to use the \emph{probabilistic method}: choosing a \emph{random} $g: \overline x \to \{0,1, *\}^n$ will lead with \textbf{positive} probability to an assignment that eliminates \emph{all} large conjuncts, while leaving enough variables free. When an event occurs with a positive probability, in this case the event of choosing an assignments with the desired properties, it means that there \textbf{exists} at least one such assignment. 
+But how can we choose the assignment of $0$ and $1$'s to variables that guarantees eliminating all the large conjuncts, without fixing all the variables in the DNF formula (recall that by \hyperref[it:two-165]{\textcolor{blue!50!black}{Item~\ref*{it:two-165} on page~\pageref*{it:two-165}}} we need to keep sufficiently many variables $x_i$ free)?
+The idea is to use the \emph{probabilistic method}: choosing a \emph{random} $g: \overline x \to \{0,1, *\}$ will lead with \textbf{positive} probability to an assignment under which the function can be written as a DNF with no large conjuncts, while leaving enough variables free. When an event occurs with a positive probability, in this case the event of choosing an assignment with the desired properties, it means that there \textbf{exists} at least one such assignment.
 %This will be enough for our purpose: the existence of such an assignment is sufficient to conclude our proof, because our argument hinges on a proof by contradiction: if there exists a small constant-depth circuit for PARITY, then there \emph{exists} also a desired assignment (formally, a sequence of assignments) that will yield our contradiction as in \Cref{it:final-step:269}.
 
 \para{Switching via Random Restrictions}
@@ -293,7 +447,7 @@ The idea is to use the \emph{probabilistic method}: choosing a \emph{random} $g:
 \textbf{Notation:} 
 \begin{enumerate}
 \item 
- A \textit{restriction} $\rho$ for $l$ variables in $\bar{x}$ is a function $\rho: \bar{x} \to \{0,1, *\}$, assigning either 0, 1 values to the variables or leaving them free, namely $\rho(x_i) = *$ means that $x_i$ is \textit{unassigned} (or ``free'') according to $\rho$.
+ A \textit{restriction} $\rho$ for the $n$ variables in $\bar{x}$ is a function $\rho: \bar{x} \to \{0,1, *\}$, assigning either 0, 1 values to the variables or leaving them free, namely $\rho(x_i) = *$ means that $x_i$ is \textit{unassigned} (or ``free'') according to $\rho$.
 
  
 \item For a function $f: \{0,1\}^n \to \{0,1\}$ and a   restriction $\rho: \bar{x} \to \{0,1, *\}$, we write $f\upharpoonright \rho$ to denote the function $f$ where the variables are set according to $\rho$.
@@ -304,7 +458,7 @@ write $f\upharpoonright_{\rho\tau}$ to denote $(f\upharpoonright \rho)\upharpoon
 \[
 f\upharpoonright_{\rho\tau} = f\upharpoonright_{\rho \cup \tau}
 \]
-where $\rho \cup \tau$ is the union of two functions.
+where in taking the union we identify an assignment with the set of pairs $(x_i,b)$ for which it fixes $x_i$ to $b\in\{0,1\}$. Thus, $\tau$ assigns only variables left free by $\rho$.
 \end{enumerate}
 
 
@@ -312,7 +466,7 @@ where $\rho \cup \tau$ is the union of two functions.
 \begin{tcolorbox}[colframe=white, colback=green!6, boxrule=0mm, sharp corners]
 \begin{definition}[Random Restriction]\label{def:random-rest}
  Let $0< p<1$.
-Let $\cR$ be a distribution on partial restrictions $\rho$ to the variables $\overline{x}$ with $|\overline{x}|=n$ , as follows.
+Let $\cR$ be a distribution on partial restrictions $\rho$ to the variables $\overline{x}$ with $|\overline{x}|=n$, as follows, independently for each variable.
 $$
 \begin{aligned}
 & ~~~~~~~~~~~ \quad \operatorname{Pr}\left[\rho\left(x_i\right)=*\right]=p \\
@@ -326,29 +480,31 @@ In other words, we pick randomly and independently for each variable $x_i$ with 
 
 \begin{tcolorbox}[colframe=white, colback=blue!5, boxrule=0mm, sharp corners]
 \begin{theorem}[Switching Lemma]\label{thm:Switching-Lemma}
-For every positive integers $r,s$ and $n$, if a Boolean function $f$ with $n$ variables is computable by an $r$-DNF and $\rho$ is a random restriction as above with $0<p \leq \frac{1}{9}$, then with probability at most $(9pr)^s$, $f\!\rst_\rho$ \emph{cannot} be computable by  an $s$-CNF.
+For all positive integers $r,s$ and $n$, if a Boolean function $f$ with $n$ variables is computable by an $r$-DNF and $\rho$ is a random restriction as above with $0<p \leq \frac{1}{9}$, then the probability that $f\!\rst_\rho$ \emph{cannot} be computed by an $s$-CNF is at most $(9pr)^s$.
 \end{theorem}
 \end{tcolorbox}
 
-The Switching Lemma thus shows that the ``bad'' event of a function computed by an $r$-DNF formula not being able to switch, under  a random restriction,  to a function that can be computed by an $s$-CNF, is small. This would mean that with high enough probability the ``good'' event happens: a random assignment switches an $r$-DNF to an $s$-CNF.
-In practice, we usually need to have the probability of the bad event to be \emph{really} small, in this case  exponentially small, so that the probability that \emph{none} of a collection of bad events happens in the random experiment is small (using the union bound), and specifically smaller than 1, to be able to claim there exists an object with the required properties (in our case, an assignment that would switch exponentially many $r$-DNFs).  
+The Switching Lemma thus shows that the ``bad'' event of a function computed by an $r$-DNF formula not being able to switch, under  a random restriction,  to a function that can be computed by an $s$-CNF, is small when $9pr$ is sufficiently small. This would mean that with high enough probability the ``good'' event happens: a random assignment switches an $r$-DNF to an $s$-CNF.
+In practice, we usually need to have the probability of the bad event to be \emph{really} small, in this case  exponentially small, so that the probability that \emph{at least one} of a collection of bad events happens in the random experiment is small (using the union bound), and specifically smaller than 1, to be able to claim there exists an object with the required properties (in our case, an assignment that would switch exponentially many $r$-DNFs).
 
-However, we note that this probabilistic argument via the union bound  is  \emph{not} sufficient to conclude the argument. We shall also need to make sure that such a ``good'' random assignment  \emph{leaves many variables free}. For this purpose, we will use a common tool in probabilistic analysis and concrete complexity: \emph{concentration bounds} (in our case it will be the Chernoff Bound). We  explain this point in the the next section when proving the lower bound.
+However, we note that this probabilistic argument via the union bound  is  \emph{not} sufficient to conclude the argument. We shall also need to make sure that such a ``good'' random assignment  \emph{leaves many variables free}. How do we know that the assignments which switch all the gates are not precisely those that leave us with too few free variables? We explain this point in the next section.
 
 
-\begin{exercise} Show that by applying the Switching Lemma to the function $\neg f$ we can get the same result with the terms ``DNF'' and ``CNF'' interchanged. Namely, the probability that an $r$-CNF does not switches to an $s$-DNF is at most $(9pr)^s$.
+\begin{exercise} Show that by applying the Switching Lemma to the function $\neg f$ we can get the same result with the terms ``DNF'' and ``CNF'' interchanged. Namely, the probability that an $r$-CNF does not switch to an $s$-DNF is at most $(9pr)^s$.
 \end{exercise}
 
+
+
+\ACpagebreak
 \section{Proof that PARITY does not have small circuits, using the Switching Lemma}
 
-Recall that we want to prove \Cref{thm:ACZ-lower bound}  stating that every circuit family of depth-$d$ computing the PARITY on $n$ variables requires size $2^{\Omega\left(n^{\nicefrac{1}{d-1}}\right)}$. In this section we are going to assume the Switching Lemma to prove this result. In the next section we shall prove the Switching Lemma itself. 
+Recall that we want to prove \Cref{thm:ACZ-lower bound}  stating that every circuit family of depth-$d$ computing the PARITY on $n$ variables requires size $2^{\Omega\left(n^{1/(d-1)}\right)}$. In this section we are going to assume the Switching Lemma to prove this result. In the next section we shall prove the Switching Lemma itself.
 
-So, suppose  that $C$ is a depth-$d$ alternating formula   of size $S$ computing $\Parity_n$. We can assume that 
-$S< 2^{ n^{\nicefrac{1}{d-1}}}$, as otherwise we finish the proof.
+So, suppose that $C$ is a depth-$d$ alternating formula of size $S$ computing $\Parity_n$. Throughout this proof $\log$ is to base 2.
 
 
-Recall that we assume that $C$ is an alternating formula, with $d$ layers, where in each layer all gates are either $\land$ or $\lor$.  The proof proceeds by first a ``preprocessing step'' in which we use the Switching Lemma to decrease the fan-in of the \emph{bottom} layer gates, followed by   $d-2$ depth reduction steps using the Switching Lemma in which we gradually reduce the depth of the circuit, from bottom to top, by one depth, until we reach a depth-$2$ circuit.
-After this, we can conclude the theorem: if the circuit was too small, we end up with a $k$-CNF (or $k$-DNF) computing \Parity\ over more than $k$ variables which is easily shown to be impossible.
+Recall that we assume that $C$ is an alternating formula, with $d$ layers, where in each layer all gates are either $\land$ or $\lor$.  The proof proceeds by first a ``preprocessing step'' in which we use the Switching Lemma to decrease the fan-in of the \emph{bottom} layer gates to at most $k$, for some small $k$, followed by   $d-2$ depth reduction steps using the Switching Lemma in which we gradually reduce the depth of the circuit, from bottom to top, by one depth, until we reach a depth-$2$ circuit.
+After this, we can conclude the theorem: if the circuit was too small, we end up with a $k$-CNF (or $k$-DNF) computing $\Parity$ (or its negation) over more than $k$ variables which is easily shown to be impossible.
 
 
 
@@ -360,64 +516,162 @@ After this, we can conclude the theorem: if the circuit was too small, we end up
 
 \para{Decreasing Bottom Layer Fan-in}
 
-This step is needed in order to optimise the lower bound, namely to reach the tight lower bound of $2^{\Omega(n^{1/d-1})}$ (see \Cref{note:bottom-explanation}).
+This step is needed in order to optimise the lower bound, namely to reach the tight lower bound of $2^{\Omega(n^{1/(d-1)})}$ (see \Cref{note:bottom-explanation}).
 
-Consider the bottom two layers of the given constant-depth circuit. We assumed that the layers alternate between $\land$ and $\lor$, thus the depth-2 sub-formulas  at these bottom two layers are all either DNFs or CNFs. Let us assume  without loss of generality  that they are all CNFs. The bottom fan-in of these CNFs may be large, namely, it may be $\ell$-CNFs for a large $\ell$. 
-Since  $\ell$ may be  very large, using the Switching Lemma to turn this $\ell$-CNF to an $s$-DNF will be too expensive, in the sense that applying the Switching Lemma with this $\ell$ would give us probability of $\leq (9p\ell)^s$, but with \emph{large} $\ell$, which later would mean we get a weaker lower bound (e.g., we would get a lower bound of $2^{\Omega(n^{\frac{1}{d}})}$, which is weaker, namely smaller, than our lower bound of $2^{\Omega(n^{\frac{1}{d-1}})}$).
-See \Cref{note:bottom-explanation} for an explanation of this. 
-
+Consider the bottom two layers of the given constant-depth circuit. We assumed that the layers alternate between $\land$ and $\lor$, thus the depth-2 sub-formulas  at these bottom two layers are all either DNFs or CNFs. Let us assume  without loss of generality  that they are all CNFs. The bottom fan-in of these CNFs may be large, namely, they may be $\ell$-CNFs for a large $\ell$.
+Since $\ell$ may be very large, using the Switching Lemma to turn such an $\ell$-CNF to an $s$-DNF will be too expensive. Indeed, to get even $(9p\ell)^s<1$ we would have to take $p<1/(9\ell)$, leaving us with very few free variables.
 
 
-For this reason, we shall reduce the fan-in of the bottom layer (i.e., layer 1) directly using the Switching Lemma (while maintaining a lower probability of failure).
+
+For this reason, we shall reduce the fan-in of the bottom layer (i.e., layer 1) directly using the Switching Lemma. Namely, our goal is to turn the $\ell$-CNFs into $k$-CNFs, for some sufficiently small $k$. We shall maintain this upper bound $k$ on the bottom fan-in throughout all the subsequent Depth Reduction Steps.
+
+How small can we take $k$ to be? We shall see that it suffices to take $k$ logarithmic in the size $S$ of the circuit. Specifically, put
+\[
+ k=\lceil 2\log S\rceil,\qquad p_0=\frac{1}{18},\qquad p=\frac{1}{18k}.
+\]
+Why this choice of $k$? We want the probability of failure for a \emph{single} gate to be at most $1/S^2$, so that we can use the union bound over at most $S$ gates. We use $p_0$ in this step and $p$ in all subsequent steps. Since $S\geq n$ (all the variables must occur), for $n$ sufficiently large we have $S>36k$, i.e., $1/S<p/2$.
 
 \begin{claim}\label{cla:bottom-switch}
-An $\ell$-CNF does not turn into a $k$-CNF under a random restriction $\rho$ with probability $\leq (9p_0)^k$, where $p_0$ is the probability a variable is free in the random restriction $\rho$. Specifically, when $k = 2 \cdot \log S$, if we choose $p_0 = \frac{1}{18}$, the probability of failure is at most $ \frac{1}{S^2}$.
+Under a random restriction $\rho_0$ with probability $p_0$ of leaving a variable free, the probability that a \emph{single} bottom $\lor$ gate does not turn into a $k$-CNF is at most $1/S^2$.
 \end{claim}
 
+\ACpagebreak
 \begin{proof}[Claim]
-The below figure illustrates  the simple argument:
+The figure below illustrates the simple argument:
 
-\begin{center}
-\includegraphics[width=\textwidth]{images/bottom-layer-switch.png}
-\end{center}
+\par\smallskip
+{\centering
+\begin{tikzpicture}[x=1pt,y=1pt,>=stealth,line width=.55pt,font=\small,
+  gate/.style={circle,draw,fill=white,minimum size=13pt,inner sep=0pt},
+  wire/.style={->,shorten >=.4pt},
+  ac title/.style={font=\small,inner sep=1pt,align=center},
+  ac tag/.style={font=\footnotesize,inner sep=1pt},
+  ac group/.style={draw=blue!35!black,fill=blue!3,rounded corners=8pt}]
+  % In (1) and (2) the same literals feed the same disjunction.
+  \newcommand{\AClarge}[1]{%
+    \node[gate,fill=black!6] (out) at (0,69) {$\land$};
+    \foreach \xx/\a/\b in {-36/{x_{i_1}}/{\bar x_{i_\ell}},
+                                36/{x_{j_1}}/{x_{j_\ell}}}{
+      \begin{scope}[xshift=\xx pt]
+        \ifnum#1=2 \draw[ac group] (-34,-7) rectangle (34,55);\fi
+        \node[gate] (disj) at (0,45) {$\lor$};
+        \draw[wire] (disj)--(out);
+        \node[ac tag] (l) at (-20,0) {$\a$};
+        \node[ac tag] (r) at (20,0) {$\b$};
+        \node[ac tag] at (0,0) {$\cdots$};
+        \ifnum#1=1
+          \draw[wire] (l)--(disj);
+          \draw[wire] (r)--(disj);
+          \node[ac tag] at (0,-13) {$\underbrace{\hspace{53pt}}_{\ell}$};
+        \else
+          \foreach \u/\z in {-20/l,20/r}{
+            \node[gate] (dummy) at (\u,21) {$\land$};
+            \draw[wire] (\z)--(dummy);
+            \draw[wire] (dummy)--(disj);
+          }
+          \node[ac tag] at (0,21) {$\cdots$};
+          \node[ac tag] at (0,-15) {$1$-DNF};
+        \fi
+      \end{scope}
+    }
+    \node[ac tag] at (0,{\ifnum#1=1 45\else 58\fi}) {$\cdots$};}
+  % A small clause and its fan-in. The same clauses reappear in (4).
+  \newcommand{\ACclauses}{%
+    \foreach \xx/\v/\a/\b in {-54/a/{x_a}/{\bar x_b},-18/b/{x_c}/{x_d},
+                              18/c/{\bar x_e}/{x_f},54/d/{x_g}/{x_h}}{
+      \begin{scope}[xshift=\xx pt]
+        \node[gate] (\v) at (0,21) {$\lor$};
+        \node[ac tag] (l) at (-11,0) {$\a$};
+        \node[ac tag] (r) at (11,0) {$\b$};
+        \node[inner sep=0pt] at (0,0) {$\scriptscriptstyle\cdots$};
+        \draw[wire] (l)--(\v);
+        \draw[wire] (r)--(\v);
+        \node[ac tag] at (0,-12) {$\underbrace{\hspace{30pt}}_{\leq k}$};
+      \end{scope}
+    }}
+  \node[ac title] at (0,91) {\textbf{(1)} Initial $\ell$-CNF};
+  \AClarge{1}
+  \node[ac tag] at (0,-29) {$\ell$ may be large};
+  \draw[->,line width=.8pt] (67,45)--(95,45);
+  \begin{scope}[xshift=171pt]
+    \node[ac title] at (0,91) {\textbf{(2)} Add dummy $\land$ gates};
+    \AClarge{2}
+  \end{scope}
+  \begin{scope}[yshift=-150pt]
+    \node[ac title] at (0,94) {\textbf{(3)} Switch each $1$-DNF\\to a $k$-CNF under $\rho_0$};
+    \node[gate,fill=black!6] (top) at (0,69) {$\land$};
+    \foreach \xx/\v in {-36/first,36/second}{
+      \begin{scope}[xshift=\xx pt]
+        \draw[ac group] (-34,-24) rectangle (34,55);
+        \node[gate] (\v) at (0,45) {$\land$};
+        \draw[wire] (\v)--(top);
+        \node[ac tag] at (0,21) {$\cdots$};
+      \end{scope}
+    }
+    \ACclauses
+    \foreach \v/\w in {a/first,b/first,c/second,d/second}
+      \draw[wire] (\v)--(\w);
+    \node[ac tag] at (0,58) {$\cdots$};
+    \draw[->,line width=.8pt] (75,39)--(94,39);
+  \end{scope}
+  \begin{scope}[xshift=171pt,yshift=-150pt]
+    \node[ac title] at (0,94) {\textbf{(4)} Merge the $\land$ gates\\to get one $k$-CNF};
+    \draw[ac group] (-71,-24) rectangle (71,59);
+    \node[gate] (merged) at (0,49) {$\land$};
+    \ACclauses
+    \foreach \v in {a,b,c,d} \draw[wire] (\v)--(merged);
+    \foreach \xx in {-36,0,36} \node[ac tag] at (\xx,21) {$\cdots$};
+  \end{scope}
+\end{tikzpicture}
+\par}\smallskip
 
 
-In particular, we switch the lower 1-DNFs (\emph{in red}) into $k$-CNF with a random restriction, so by the Switching Lemma, the probability the switching fails is 
+Each bottom $\lor$ gate is itself a $1$-DNF (see the dummy $\land$ gates of fan-in one in (\textbf{2})). By the Switching Lemma the probability that it does not switch to a $k$-CNF is
 \[
-\leq (9 \cd p_0 \cd1)^k = (9 \cdot \frac{1}{18})^{2 \cdot \log S} = \frac{1}{2^{2 \cd\log S}} = \frac{1}{S^2}.
+ \leq (9\cd p_0\cd 1)^k= 2^{-k}\leq \frac{1}{S^2}.
 \]
-\
+This proves the claim.
 \end{proof}
 
-By this claim, and using the union bound, the probability that at least one $\ell$-CNF in layer 2 does not switch is at most $ S\cd 1/S^2 = 1/S$.
+By this claim, and using the union bound, the probability that at least one of the bottom gates does not switch is at most $S\cd 1/S^2=1/S$. When they all switch, we simply merge the $\land$ gates of the $k$-CNFs with the $\land$ gates in layer 2. So each gate in layer 2 now computes a $k$-CNF.
+
+\ACpagebreak
+\para{How many variables stay free?}
+We shall use the following simple argument both here and in the induction step. Suppose we have $N>0$ free variables and we leave each one free with probability $p$. Denote by $X$ the number of variables that stay free. For each variable let $X_i$ be 1 if it stays free, and 0 otherwise. Thus $X=X_1+\cdots+X_N$ and by linearity of expectation
+\[
+ \mathbb E[X]=\mathbb E[X_1]+\cdots+\mathbb E[X_N]=pN.
+\]
+
+Recall that the probability that the switching fails is at most $1/S$. Now, we want to show that there exists a restriction that switches all the gates \emph{and} leaves at least $pN/2$ variables free.
+
+Suppose by way of contradiction that there is no such restriction. Namely, \emph{every} restriction that switches all the gates leaves fewer than $pN/2$ variables free. Even if we leave \emph{all} $N$ variables free whenever the switching fails, we get
+\[
+ pN=\mathbb E[X]\leq \frac{pN}{2}+N\cd\Pr[\text{switching fails}]
+ \leq \frac{pN}{2}+\frac{N}{S}<pN,
+\]
+a contradiction (recall that $S>36k=2/p$, i.e., $1/S<p/2$). Hence, there exists a restriction that switches all the gates and leaves at least $pN/2$ variables free.
+
+In particular, applying this argument with $p_0$ in place of $p$ and $N=n$, we can choose $\rho_0$ leaving at least $n/36$ variables free.
 
 
-
+\ACpagebreak
 \para{Repeated Depth Reduction Step}
-We now can assume we start from a circuit $C{\rst}_{\rho_0}$ with $k$-CNF at the bottom, for $k = 2 \log S$, where $\rho_0$ is the restriction that decreased the bottom layer fan-in above. (For simplicity we use the notation $C$ below, instead of $C{\rst}_{\rho_0}$.)
+We can now assume we start from a circuit $C{\rst}_{\rho_0}$ with $k$-CNFs at the bottom, where $\rho_0$ is the restriction that decreased the bottom layer fan-in above. (For simplicity we use the notation $C$ below, instead of $C{\rst}_{\rho_0}$.) Denote by $m$ the number of variables left free by $\rho_0$. We keep the numbering of the layers of the \emph{original} circuit.
 We go by induction on depth, to prove the following.
 
 
 \begin{tcolorbox}[colframe=white, colback=red!11, boxrule=0mm, sharp corners]
 \begin{lemma}[Induction Statement]\label{lem:induction-switch}
-Let $C$ be a depth at least $d$ circuit of size 
-$S<
-2^{
-\sqrt[d-1]{n}
-}$ 
-with layer-1 (bottom) gates all of fan-in  $ \leq k=2 \log S$ (either  $\land$ or $\lor$),
-with $n$ input variables  
-$\overline x$ (with positive and negative copies). Assume that the gates in layer $d$ are all $\land$ gates (resp., $\lor$ gates). 
-Then, there exists a restriction $\rho: \overline {x} \rightarrow\{0,1, *\} $ with at least  $\frac{p^{d-2} \cdot n}{2^{d-2}} $ free variables, where $ p=\frac{1}{36 \cdot \log S}$, such that  
-the function computed by $g{\rst}_{\rho}$ for every $\land$ (resp. $\lor$) gate $g$ in layer $d$ is computable by a $k$-DNF (resp., a $k$-CNF) formula. 
+Let $d\geq 2$ be any layer of the original circuit. Assume that the gates in layer $d$ are all $\land$ gates (resp., $\lor$ gates). Then, there exists a restriction $\rho$ leaving at least
+$\left(\frac p2\right)^{d-2}m$ variables free, such that the function computed by $g{\rst}_{\rho}$ for \emph{every} gate $g$ in layer $d$ is computable by a $k$-CNF (resp., a $k$-DNF).
 \end{lemma} 
 \end{tcolorbox}
 
+\ACpagebreak
 \begin{proof}[\Cref{lem:induction-switch}]
 We prove it for the case $\land$ in layer $d$. The $\lor$ case is similar.  
 
-\Base $d = 2$. Since the bottom layer is assumed to be of fan-in $\leq k$,  
-this case holds immediately.  
+\Base $d=2$. Each $\land$ gate in layer 2 already computes a $k$-CNF by the Bottom Switching Step (and similarly for $\lor$). We leave all $m$ variables free.
 
 \Induction   
 We assume the induction statement holds for  $d-1$, and prove it for $d$. The following figure illustrates the argument. 
@@ -426,22 +680,74 @@ We assume the induction statement holds for  $d-1$, and prove it for $d$. The fo
 
 
 \begin{figure}[H]
-    \begin{center}
-    \includegraphics[width=\textwidth]{images/switchinginduc.png}
-    \end{center}
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,line width=.55pt,>=stealth,font=\small,
+  gate/.style={circle,draw,fill=black!5,minimum size=13.5pt,inner sep=0pt},
+  wire/.style={->,shorten >=.5pt},
+  fan/.pic={\draw (-8,-16)--(0,0)--(8,-16); \draw (0,-16)--(0,0);}]
+  % Two children of the output, each with two representative bottom gates.
+  \newcommand{\ACchildren}[3]{%
+    \node[gate] (out) at (0,66) {$#1$};
+    \foreach \xx in {-24,24}{
+      \begin{scope}[xshift=\xx pt]
+        \node[gate] (mid) at (0,43) {$#2$};
+        \draw[wire] (mid)--(out);
+        \foreach \u in {-12,12}{
+          \pic at (\u,19) {fan};
+          \node[gate] (b) at (\u,19) {$#3$};
+          \draw[wire] (b)--(mid);
+        }
+      \end{scope}
+    }}
+  \newcommand{\ACmerged}[2]{%
+    \node[gate] (out) at (0,52) {$#1$};
+    \foreach \xx in {-36,-12,12,36}{
+      \pic at (\xx,19) {fan};
+      \node[gate] (b) at (\xx,19) {$#2$};
+      \draw[wire] (b)--(out);
+    }}
+  \node[gate] (out) at (0,66) {$\land$};
+  \foreach \xx in {-24,24}{
+    \begin{scope}[xshift=\xx pt]
+      \draw[fill=black!3] (-20,3)--(0,43)--(20,3)--cycle;
+      \node[gate] (sub) at (0,43) {$\lor$};
+      \draw[wire] (sub)--(out);
+      \node at (0,16) {$\vdots$};
+    \end{scope}
+  }
+  \node[anchor=east] at (-36,66) {$d$};
+  \node[anchor=east] at (-36,43) {$d-1$};
+  \node at (0,-9) {\textbf{(1)} Original circuit};
+  \draw[->,line width=.75pt] (44,39)--node[above] {$\rho'$} (99,39);
+  \begin{scope}[xshift=143pt]
+    \ACchildren{\land}{\lor}{\land}
+    \node at (0,-9) {\textbf{(2)} $k$-DNFs};
+  \end{scope}
+  \begin{scope}[yshift=-110pt]
+    \ACchildren{\land}{\land}{\lor}
+    \node at (0,-9) {\textbf{(3)} $k$-CNFs under $\rho''$};
+    \draw[->,line width=.75pt] (44,39)--node[above] {merge} (99,39);
+  \end{scope}
+  \begin{scope}[xshift=143pt,yshift=-110pt]
+    \ACmerged{\land}{\lor}
+    \node at (0,-9) {\textbf{(4)} One $k$-CNF};
+  \end{scope}
+\end{tikzpicture}
+
     \caption{The setup of the induction step.}\label{fig:depth-reduction-use}
 \end{figure}
 
+\ACpagebreak
 \begin{enumerate}
-    \item 
-        In (\textbf{1}) in    Figure~\ref{fig:depth-reduction-use},  we have a depiction of part of the circuit $C$, showing a \emph{single} $\land$ gate in layer $d$ (there  may be other $\land$ gates in this layer, and there may be other gates above it in layers higher than $d$). 
+
+    \item In (\textbf{1}) in Figure~\ref{fig:depth-reduction-use}, we depict a \emph{single} $\land$ gate in layer $d$ (there may be other $\land$ gates in this layer, and other gates above it).
 
 
-    \item In (\textbf{2}) we see the $\land$ gate in layer $d$ under the restriction $\rho'$, i.e., $C{\rst}_{\rho'}$, with $\rho'$ having $\geq \frac{p^{d-3} \cdot n}{2^{d-3}}$ free variables. Hence, by induction hypothesis its children, which are $\lor$ gates, have turned under $\rho'$ to  $k$-CNFs.
+    \item In (\textbf{2}) we see this gate under $\rho'$, leaving at least $(p/2)^{d-3}m$ variables free. By the induction hypothesis its children, which are $\lor$ gates, have turned under $\rho'$ to $k$-DNFs.
 
-    \item (\textbf{3}) simply merged the $\land$ gate in layer $d$ to its children in layer $d-1$, all of which turned to $\land$ gates themselves. 
+    \item In (\textbf{3}) we apply the Switching Lemma with a random restriction $\rho''$ to switch these $k$-DNFs to $k$-CNFs.
 
-    \item Our goal is to get to circuit (\textbf{4}), by applying the Switching Lemma with a random restriction $\rho''$ and then compute an upper bound on the probability that such a switch to $k$-DNF occurs for \emph{all} the gates in layer $d$. We explain this now.
+    \item In (\textbf{4}) we simply merge the $\land$ gate in layer $d$ with the $\land$ gates at the top of these $k$-CNFs, getting a $k$-CNF.
 \end{enumerate} 
 
 \smallskip 
@@ -455,139 +761,37 @@ We assume the induction statement holds for  $d-1$, and prove it for $d$. The fo
 %\end{theorem}
 
 
-Using the Switching Lemma with the parameters \( r = s = k = 2 \log S \), with probability \( \leq (9pk)^k \), a \emph{single} $k$-CNF in layer \( d \) does not switch to a $k$-DNF.
-By the union bound, with probability \( \leq S\cd(9pk)^k \) the bad event that \emph{at least one} $k$-CNF in layer \( d \) does \emph{not} switch to a $k$-DNF occurs.
-We now use another bound to estimate the probability of the event that a random restriction has too few free variables. The tool we use is the important \emph{Chernoff bound}.
+\ACpagebreak
+How do we make sure that the switching in (\textbf{3}) succeeds simultaneously for \emph{all} the gates in layer $d-1$?
 
-
-\begin{tcolorbox}[colframe=white, colback=gray!11, boxrule=0mm, sharp corners]
-\textbf{Chernoff Concentration Bound}.
- 
-\paragraph{Random variables and expectations.}
-Let $\Omega$ be a finite sample space of \emph{atomic (elementary) outcomes}. A \emph{random variable} is a function
+Using the Switching Lemma with the parameters $r=s=k$, with probability $\leq (9pk)^k$, a \emph{single} $k$-DNF does not switch to a $k$-CNF. Now we have at most $S$ such $k$-DNFs, one for each gate in layer $d-1$ of the \emph{original} circuit, irrespective of the sizes of the $k$-DNFs themselves. Hence, by the union bound, the probability that at least one of them does not switch is
 \[
-X:\Omega \to \mathbb{R}.
+ \leq S\cd (9pk)^k=S\cd 2^{-k}\leq 1/S.
 \]
-So each atomic outcome $\omega\in\Omega$ is mapped to a real number $X(\omega)$.
-
-A basic and important example is a $\{0,1\}$-valued random variable (an \emph{indicator variable}). Given an event $E \subseteq \Omega$, define a random variable $X$ by
+Now, how many variables does $\rho''$ leave free? Fix $\rho'$ as in (\textbf{2}) and denote by $N$ the number of variables it leaves free. Thus,
 \[
-X(\omega)=
-\begin{cases}
-1 & \text{if } \omega\in E,\\
-0 & \text{otherwise.}
-\end{cases}
+ N\geq \left(\frac p2\right)^{d-3}m.
 \]
-Thus $X$ records whether the event $E$ happened.
+We want to choose $\rho''$ that switches \emph{all} these $k$-DNFs and leaves at least $pN/2$ of these $N$ variables free. How do we know that there is \emph{one} restriction $\rho''$ that does both?
 
-If a random variable $X$ takes values in a finite set $A\subseteq\mathbb{R}$, its \emph{expectation} is
+Denote by $X$ the number of these variables that stay free under $\rho''$. For $i=1,\ldots,N$, put $X_i=1$ if the $i$th variable stays free and $X_i=0$ otherwise. Since each variable stays free with probability $p$, by linearity of expectation
 \[
-\mathbb{E}[X] \;=\; \sum_{a\in A}\Pr[X=a]\cdot a.
+ \mathbb E[X]=\mathbb E[X_1]+\cdots+\mathbb E[X_N]=pN.
 \]
+Suppose by way of contradiction that every $\rho''$ that switches all the $k$-DNFs leaves fewer than $pN/2$ variables free. What happens when the switching fails? In this case we may leave even \emph{all} $N$ variables free, but we have just shown that the probability of this case is at most $1/S$. Hence,
+\begin{align*}
+ pN=\mathbb E[X]&\leq \frac{pN}{2}\cdot\Pr[\text{all switch}]
+       +N\cdot\Pr[\text{some do not switch}]\\
+ &\leq \frac{pN}{2}+\frac{N}{S}<pN,
+\end{align*}
+where the last inequality follows from $1/S<p/2$. This is a contradiction.
 
-\paragraph{Linearity of expectation.}
-For any random variables $X_1,\dots,X_n$ (not necessarily independent),
+Thus, there exists a $\rho''$ that switches all the $k$-DNFs and leaves at least $pN/2$ variables free. So $\rho=\rho'\rho''$ leaves at least
 \[
-\mathbb{E}\Big[\sum_{i=1}^n X_i\Big] \;=\; \sum_{i=1}^n \mathbb{E}[X_i].
+ \frac{pN}{2}\geq \frac p2\cd\left(\frac p2\right)^{d-3}m
+ =\left(\frac p2\right)^{d-2}m
 \]
-
-\paragraph{Concentration around the expectation.}
-Often we consider a sum
-\[
-X \;=\; \sum_{i=1}^n X_i,
-\]
-where $X_1,\dots,X_n$ are \emph{independent} random variables taking values in $\{0,1\}$. In that case $\mu=\mathbb{E}[X]$ is the expected number of indices $i$ for which $X_i=1$. The Chernoff bound says that $X$ is very unlikely to differ from $\mu$ by a noticeable multiplicative factor.
-
-\begin{theorem}[Chernoff bound, two-sided form]
-Let $X_1,\dots,X_n$ be independent $\{0,1\}$-valued random variables with $\Pr[X_i=1]=p$ and $\Pr[X_i=0]=1-p$. Let
-\[
-X=\sum_{i=1}^n X_i
-\qquad\text{and}\qquad
-\mu=\mathbb{E}[X]=pn.
-\]
-Then for any $0<\delta<1$,
-\[
-\Pr\big[\,|X-\mu| \ge \delta\mu\,\big]
-\;\le\;
-2e^{-\delta^2\mu/3}.
-\]
-\end{theorem}
-\end{tcolorbox}
-
-
-
-\
-\
-
-We apply Chernoff bound to our case as follows.
-Every single variable \( x_i \) has a probability \( p \) to stay free under our new restriction  \( \rho'' \).
-Hence, the expected number $\mu$ of free variables is \( pN \), where $N$ is the number of (free) variables in $C\rst_{\rho'}$ which is $\ge \frac{p^{d-3} \cdot n}{2^{d-3}}$ by induction hypothesis. Hence, the expected number of free variables is $\mu\ge pN= \frac{p^{d-2} \cdot n}{2^{d-3}}$. 
-(Since the event that a variable stays free under \( \rho'' \) is independent from the events that other variables stay free, the expected value is achieved with high probability by the Chernoff bound.)
- In other words, the bad event that the number of free variables are less than half of the expected value $\mu$ is at most $
-2e^{-\delta^2 \cdot \frac{\mu}{3}}$, with $\delta = \frac{1}{2}$ and  $\mu = \frac{p^{d-2} \cdot n}{2^{d-3}}.$
-
-The following is thus the upper bound on the probability that at least one bad event happened (using the union bound): 
-\begin{equation}\label{eq:487:28}
- S(9pk)^k + 2e^{-\delta^2 \cdot \frac{\mu}{3}}, \quad \text{with} \quad \delta = \frac{1}{2} \quad \text{and} \quad \mu = \frac{p^{d-2} \cdot n}{2^{d-3}},
-\end{equation}
-where the left most term is by a union bound on all gates, and the rightmost term is the bad event estimated by the  Chernoff bound.\footnote{Note that we have used the union bound on the following bad events, given a random pick of a single assignment $\rho$: $S$ many potential bad events that a gate in layer $d$ does not switch, together with a single bad event that the number of free variables in $\rho$ falls below half the expected number of free variables.
-}
-
-
-%All that is left is to make some computations to get a lower bound on the parameter $S$. 
-
-\Cref{eq:487:28} is equivalent to 
-\begin{equation}\label{eq:498:27}
-S \left( 9 \cdot \frac{1}{36 \cdot \log s} \cdot 2 \log s \right)^{2 \log s} + 
-\underbrace{2 e^{-\frac{\left(\frac{1}{36 \cdot \log S }\right)^{d-2} \cdot n}{2^{d-2} \cdot 3}}}_B.
-\end{equation}Let us denote the right summand above by $B$, namely $B=2\cd
-e^{-\left(\frac{n}{{(36 \cdot \log S)^{d-2} \cdot 2^{d-2} \cdot 3}}\right)}$.  
-Thus, \Cref{eq:498:27} equals
-$$
-S \cdot\left(\frac{18}{36}\right)^{2 \cdot \log S}+B =S \cdot \frac{1}{S^2}+B =
-\frac{1}{S}+
-B.
-$$
-To prove the induction statement it  suffices to show that $1/S+B<1$, hence the probability that none of the bad events occurred is positive. It is enough to prove  that $B<1/2$, since we can assume that the size $S$\ of the circuit is at least $2$ (e.g., because the number of variables $n=2$), meaning that $1/S+B<1$. Thus, we are left to show the following:
-\[
-e^{\frac{n}{(36 \log S)^{d-3} \cdot 2^{d-1}\cd 3}} > 4
-\]
-for which it is enough to show that 
-$
-\frac{n}{(36 \log S)^{d-3} \cdot 2^{d-1}\cd 3}>2,
-$
-namely
-\[
-\frac{n}{6 \cdot 2^{d-1}\cd 36^{d-3}} > \log^{d-3} S.
-\]
-%\[
-%n > (36 \log s)^{d-3} \cdot 2^{d-1} \cdot 6.
-%\]
-Taking the $(d-3)$th root, this is equivalent to showing 
-\[
-\frac{1}{36}\cd \sqrt[d-3]{\frac{n}{6 \cdot 2^{d-1}}} > \log S,
-\]
-which means showing
-\begin{equation}\label{eq:534:30}
-2^{
-\frac{1}{36}\cd \sqrt[d-3]{\frac{n}{6 \cdot 2^{d-1}}}
-} >  S.
-\end{equation}
-Since $2^{\frac{d-1}{d-3}} < 2^2 = 4$ (for $d>3$), and by assumption that $ 2^{
-\sqrt[d-1]{n}
-}>S$,    
-$$
-2^{
-\frac{1}{36}\cd \sqrt[d-3]{\frac{n}{6 \cdot 2^{d-1}}}}>
-2^{
-\frac{1}{36\cd 6\cd 4}\cd\sqrt[d-3]{n}
-}
-> 2^{
-\sqrt[d-1]{n}
-}>S,
-$$
-and therefore  \Cref{eq:534:30} holds. 
-\mbox{}
+variables free, concluding the induction step.
 \end{proof} % Induction step of Switching
 
 
@@ -595,21 +799,16 @@ and therefore  \Cref{eq:534:30} holds.
 Using the Induction Statement \Cref{lem:induction-switch} together with the Bottom Switching Step,
 we now conclude the proof of the lower bound.
 
-Given a circuit $C$ of depth $d$ with $n$ variables,
-we first apply the Bottom Layer Switching to get a circuit  $C\!\rst_{\rho_1}$ of depth $d$ with layer 2 consisting of $k$-CNF gates. Using Chernoff's bound, with sufficiently high probability  the number of free variables after this step
-are at least $(1/36)\cd n$ (we skip this computation).
-
-Then, we have a circuit $C\!\rst_{\rho_1}$ of depth $d$ with layer 2 consisting of  $k$-CNF gates, and at least $n/36$ free variables. We   apply the Induction Statement on this circuit. We reach a circuit $C\!\rst_{\rho_1\rho}$ of depth-2, namely a $k$-CNF (or $k$-DNF) with
-$\rho: \bar{x} \rightarrow\{0,1, *\}$ being a restriction
-with $\geq \frac{p^{d-2} \cdot (n/36)}{2^{d-2}}$ free variables and $p=\frac{1}{36 \cdot \log S}$, such that the function computed by $g\!\rst_{\rho_1\rho}$ for every $\land$ gate $g$ in layer $d$ (resp., $\lor$ gate) can be computed by a $k$-DNF, with $k=2 \log S$ (resp. a $k$-CNF).
-And specifically, when $d$ is the depth of $C$, we know that $C\!\rst_{\rho_1\rho}$ as a whole is computed by a $k$-CNF (in this case, the $d$th layer in $C$ has a single gate). 
-
-
-But now we get a contradiction whenever \( k \) is less than the number of free variables, which is 
+Given a circuit $C$ of depth $d$ with $n$ variables, we first apply the Bottom Switching Step, leaving at least $n/36$ variables free. We then apply the Induction Statement. Since the $d$th layer of $C$ has a single gate, we get a $k$-CNF (or a $k$-DNF) computing $\Parity$ or its negation on at least
 \[
-\frac{p^{d-2} \cdot (n/36)}{2^{d-2}}.
+ \left(\frac p2\right)^{d-2}\frac{n}{36}
 \]
-This is because every \( k \)-CNF can be made the  constant function 0 with \( k \) assignments of 0/1 values to its variables: Pick one \( k \)-clause, and assign all its literals to zero. For example, if the $k$-clause is 
+free variables.
+
+But now we get a contradiction whenever $k$ is less than the number of free variables. This is because every non-constant $k$-CNF can be made the constant function 0 with at most $k$ assignments of 0/1 values to its variables: pick one non-tautological clause, and assign all its literals to zero.
+
+\ACpagebreak
+\noindent For example, if the clause is
 \[
 x_1 \lor \overline{x_2} \lor x_3 \lor \overline{x_4},
 \]
@@ -617,39 +816,20 @@ x_1 \lor \overline{x_2} \lor x_3 \lor \overline{x_4},
 \[
 x_1 = 0, \ x_2 = 1, \ x_3 = 0, \ x_4 = 1.
 \]
-However, Parity for \( r > k \) many inputs \emph{cannot} be made a constant function without assigning all its \( r \) variables. Hence, when the number of free variables
-\begin{equation}
-\label{eq:660:327}
-\frac{p^{d-2} \cdot (n/36)}{2^{d-2}} > k = 2 \log S,
-\end{equation}
-we get  a contradiction.
+Similarly, for a non-constant $k$-DNF we can make one term 1 by assigning at most $k$ variables. However, $\Parity$ on $r>k$ many inputs (or its negation) \emph{cannot} be made a constant function without assigning all its $r$ variables. Indeed, flipping any one free variable flips the value of $\Parity$.
+
+\ACpagebreak
 In other words, we have:
+\begin{equation}\label{eq:660:327}
+ k\ \geq\ \left(\frac p2\right)^{d-2}\frac{n}{36}
+ =\left(\frac{1}{36k}\right)^{d-2}\frac{n}{36}.
+\end{equation}
+Hence $(36k)^{d-1}\geq n$. Since $k=\lceil 2\log S\rceil\leq 3\log S$, we get
 \[
-2 \log S \geq \frac{p^{d-2} \cdot n}{36\cd2^{d-2}}.
+ \log S\geq \frac{1}{108}\cd n^{1/(d-1)},\qquad
+ S=2^{\Omega\left(n^{1/(d-1)}\right)}.
 \]
-We now compute to find out what is the lower bound for $S$:
-\begin{align*}
-    2 \log S &\ge  \frac{p^{d-2} \cdot n}{36\cd2^{d-2}} 
- = \frac{\left(\frac{1}{36 \log S}\right)^{d-2} \cdot n}{36\cd2^{d-2}} 
-    & = \left(\frac{1}{\log S}\right)^{d-2} \cdot n \cdot \left(\frac{1}{36\cd72}\right)^{d-2}.
-\end{align*}
-Hence, 
-\begin{align*}
-    \left(\log S\right)^{d-1} &\ge \frac{1}{2} \left(\frac{1}{36\cd72}\right)^{d-2} \cdot n \implies \\
-    \log S &\ge \frac{1}{2} \left(\frac{1}{36\cd72}\right)^{\frac{d-2}{d-1}} \cdot n^{\frac{1}{d-1}}
-= \Omega \left(n^{\frac{1}{d-1}}\right),
-\end{align*}
-because 
-$(\frac{1}{36\cd 72})^{\frac{d-2}{d-1}}
->
-(
-\frac{1}{36\cd 72}
-)^{\frac{2}{3}}$ (for $d>3$), and hence 
-\begin{align*}
-     S &=  2^{\Omega ({\sqrt[d-1]{n}})},
-\end{align*}
-concluding the proof. 
- \hfill $\Box$
+Recall that for constant $d$, unwinding a circuit into an alternating formula increases the size at most polynomially. So the same lower bound holds for circuits, concluding the proof. \hfill $\Box$
 
 % 
 % \textbf{And specifically}, when $d$ is the depth of $C$, we know that $C_{\beta}$ as a whole is computed by a k-CNF.
@@ -693,136 +873,258 @@ concluding the proof.
 
 
 \begin{note}\label{note:bottom-explanation}
-Notice that by  using the Bottom Switching Step with a random restriction with $p_0=1/18$ we got that there exists a good random restriction $\rho_1$ with at least $1/36$ fraction of free variables.  In other words, we  reduce the number of free variable only by a constant factor in this step. This allowed us in \Cref{eq:660:327} to start with $\frac{p^{d-2} \cdot (n/36)}{2^{d-2}} $. If we opted to use another application of the switching lemma with $p=\frac{1}{\log S\cd 36}$ like the other steps instead of the bottom switching step, we would have to start with  $\frac{p}{2} \cd \frac{p^{d-2} \cdot n}{2^{d-2}} = 
-\frac{p^{d-1} \cdot (n)}{2^{d-1}}  $ instead (which is a  factor of $\frac{1}{72\log S}$ instead of 1/36), so that overall we would have gotten a weaker lower bound of $2^{\Omega(\sqrt[d]n)}$ instead of the stronger lower bound of $2^{\Omega(\sqrt[d-1]n)}$ .
+Notice that by using the Bottom Switching Step with $p_0=1/18$ we got a good restriction $\rho_0$ with at least a $1/36$ fraction of free variables. In other words, we reduce the number of free variables only by a \emph{constant} factor in this step. If we opted to use $p=1/(18k)$ like the other steps, we would have to replace $n/36$ in \Cref{eq:660:327} by $n/(36k)$. This extra factor of $k$ would give us only the weaker lower bound of $2^{\Omega(\sqrt[d]n)}$ instead of $2^{\Omega(\sqrt[d-1]n)}$.
+\end{note}
+
+\begin{note}[What would Chernoff's bound give us?]
+For our lower bound it was sufficient to show that there \emph{exists} a good restriction leaving at least $pN/2$ variables free. But how likely are we to pick one?
+
+Recall that $X$ is the number of variables that stay free. Here $X=X_1+\cdots+X_N$ is a sum of \emph{independent} 0,1 random variables, with $\mu=\mathbb E[X]=pN$. The Chernoff bound says that $X$ is very unlikely to fall below $\mu$ by a noticeable multiplicative factor. Namely, for $0<\delta<1$,
+\[
+ \Pr[X\leq (1-\delta)\mu]\leq e^{-\delta^2\mu/2}.
+\]
+Putting $\delta=1/2$ we get $\Pr[X\leq pN/2]\leq e^{-pN/8}$. Hence, by the union bound, with probability at least $1-1/S-e^{-pN/8}$ we both switch all the gates and leave at least $pN/2$ variables free. So when $pN$ grows with $n$ this happens with \emph{high} probability.
 \end{note}
 
 
-
+\ACpagebreak
 \section{Proof of the Switching Lemma}
 
-Let \( 0 < p < \frac{1}{9} \), and recall that  \(\mathcal{R}\) is a distribution of partial restrictions
-\(\rho\) to the variables \( \bar{x} \) (where \( |\bar{x}| = n \)) as follows:
+Let \( 0 < p \leq \frac{1}{9} \), and recall that  \(\mathcal{R}\) is a distribution of partial restrictions
+\(\rho\) to the variables \( \bar{x} \) (where \( |\bar{x}| = n \)) as follows, independently for each variable:
 \[
-\Pr[\rho(x_i) = *] = p
-\]
-\[
-\Pr[\rho(x_i) = 0] = \Pr[\rho(x_i) = 1] = \frac{1 - p}{2}
+\Pr[\rho(x_i)=*]=p,\qquad
+\Pr[\rho(x_i)=0]=\Pr[\rho(x_i)=1]=\frac{1-p}{2}.
 \]
 We make the following two assumptions.
 
-Function Assumption: From now on, let \( f \) be an $r$-DNF with \( n \) variables.
+Function Assumption: From now on, let \( f \) be an $r$-DNF with \( n \) variables. We can assume that a variable occurs at most once in each conjunct (delete repeated literals, and delete a conjunct containing both a variable and its negation).
 
 Order Assumption:  We assume a fixed order on conjuncts in \( f \),
 and a fixed order on literals in each conjunct.
 
-\subsection{The Canonical Decision Tree \( T(f|_{\rho}) \)}
+\subsection[The Canonical Decision Tree]{The Canonical Decision Tree \( T(f|_{\rho}) \)}
 
 A canonical decision tree for \( f|_{\rho} \) is defined as follows:
 
 \begin{enumerate}
     \item Look through \( f \) for a conjunct \( C \) such that \( C|_{\rho} \neq 0 \).
     \begin{itemize}
-        \item If no such \( C \) exists, output "0" (i.e., the tree is the single node \( 0 \)).
-        \item Otherwise, let \( C_1 \) be the first such conjunct.
+        \item If no such \( C \) exists, output ``0'' (i.e., the tree is the single node \( 0 \)).
+        \item Otherwise, let \( C'_1 \) be the first such conjunct. If \( C'_1|_{\rho}=1 \), output ``1''.
     \end{itemize}
     
-    \item Let \( \beta_1 \) be the variables that appear starred in \( C_1|_{\rho} \) (i.e., they are unassigned).
+    \item Let \( \beta_1 \) be the variables that appear starred in \( C'_1|_{\rho} \) (i.e., they are unassigned).
     
-    Query all variables in \( \beta_1 \) in order. Denote by \( \pi \) the assignment/path given to these variables.
+    Query \emph{all} variables in \( \beta_1 \) in order, even if some answer already falsifies the conjunct. Denote by \( \pi_1 \) the assignment/path given to these variables.
     
-    \item If \( C_1|_{\rho\pi} = 1 \), output "1" (i.e., a node \( 1 \) in this leaf).
-    \begin{itemize}
-        \item If \( \beta_1 \) was empty (meaning \( C_1|_{\rho} = 1 \)), output "1" as well.
-    \end{itemize}
-    
-    \item Otherwise, \( C_1|_{\rho\pi} = 0 \) and go to step (1), starting with \( \rho\pi \) in place of \( \rho \), looking at conjunct \( C_2 \), which is the first one such that \( C_2|_{\rho\pi} \neq 0 \).
-    
-    \item Continue in this manner until you run out of conjuncts.
+    \item If \( C'_1|_{\rho\pi_1}=1 \), output ``1''.
+    \item Otherwise, go to step (1), starting with \( \rho\pi_1 \) in place of \( \rho \). Denote the next conjunct queried by \( C'_2 \), its queried variables by \( \beta_2 \), and so on.
 \end{enumerate}
 
 \subsection*{Running example}
-
+Consider the following $4$-DNF, with conjuncts $C_1,C_2,C_3,C_4$, in this order:
 \[
-F: \quad r\text{-DNF} \quad (x_1 \land x_2 \land x_4 \land \bar{x}_3) \lor (x_5 \land \bar{x}_2 \land x_4) \lor \dots
+f = (x_1 \wedge x_2 \wedge x_4 \wedge \bar{x}_3) \vee (x_5 \wedge \bar{x}_2 \wedge x_4) \vee (\bar{x}_3 \wedge x_4 \wedge x_7) \vee (x_6 \wedge \bar{x}_5).
 \]
 
 \[
 \rho: \quad 
-\begin{array}{ccccc}
-x_1 & x_2 & x_3 & x_4 & x_5 \\
-1 & * & * & 1 & *
+\begin{array}{ccccccc}
+x_1 & x_2 & x_3 & x_4 & x_5 & x_6 & x_7 \\
+1 & * & * & 1 & * & * & *
 \end{array}
 \]
 
 \[
-F|_{\rho} = (x_2 \land \bar{x}_3) \lor (x_5 \land \bar{x}_2) \lor \dots
+f|_{\rho} = (x_2 \wedge \bar{x}_3) \vee (x_5 \wedge \bar{x}_2) \vee (\bar{x}_3 \wedge x_7) \vee (x_6 \wedge \bar{x}_5).
 \]
 
+\ACpagebreak
 \noindent
-Start with the first (from left) conjuncts in \( F|_{\rho} \) that is not \( 0 \). In our case it's
+Start with the first (from the left) conjunct in \( f|_{\rho} \) that is not \( 0 \). In our case it's
 \[
 C_1|_{\rho} = (x_2 \land \bar{x}_3).
 \]
 
 \noindent
-Build query tree for \( C_1|_{\rho} \); i.e., query each variable in order they appear in \( C_1|_{\rho} \):
+Build the query tree for \( C_1|_{\rho} \), i.e., query each variable in the order in which it appears in \( C_1|_{\rho} \). The small circles indicate where we still have to complete the tree.
  
  
- \includegraphics[width=0.3\textwidth]{images/1st-ex-dt.png}
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=-1pt,line width=.55pt,
+  dt query/.style={circle,draw,fill=black!5,minimum size=15.5pt,inner sep=0pt,font=\small},
+  dt leaf/.style={rectangle,draw,fill=white,minimum size=12pt,inner sep=0pt,font=\small},
+  dt open/.style={circle,draw,fill=white,minimum size=4pt,inner sep=0pt},
+  dt zero/.style={above left=.6pt,inner sep=0pt,font=\scriptsize},
+  dt one/.style={above right=.6pt,inner sep=0pt,font=\scriptsize},
+  dt path/.style={line width=1.55pt}]
+  \node[dt query] (v) at (0,0) {$x_2$};
+  \node[dt query] (v0) at (-36,28) {$x_3$};
+  \node[dt query] (v1) at (36,28) {$x_3$};
+  \node[dt open] (v00) at (-54,56) {};
+  \node[dt open] (v01) at (-18,56) {};
+  \node[dt open] (v10) at (18,56) {};
+  \node[dt open] (v11) at (54,56) {};
+  \draw (v) -- node[dt zero] {$0$} (v0);
+  \draw[dt path] (v) -- node[dt one] {$1$} (v1);
+  \draw (v0) -- node[dt zero] {$0$} (v00);
+  \draw (v0) -- node[dt one] {$1$} (v01);
+  \draw[dt path] (v1) -- node[dt zero] {$0$} (v10);
+  \draw (v1) -- node[dt one] {$1$} (v11);
+\end{tikzpicture}
+\end{center}
  
  
 \noindent
-Note that the red path \((x_2 \gets 1, x_3 \gets 0)\) determines an assignment \( \pi_1 \) (for \( x_2, x_3 \)) that satisfies \( 1 \), and hence satisfies \( F|_{\rho} \). Thus, we label the leaf of this path by \( 1 \) (and finish the path there, with no more queries).
-
-
-\noindent 
+Note that the path in bold \((x_2 \gets 1, x_3 \gets 0)\) determines an assignment \( \pi_1 \) (for \( x_2, x_3 \)) that satisfies \( C_1|_{\rho} \), and hence satisfies \( f|_{\rho} \). Thus, we label the leaf of this path by \( 1 \) (and finish the path there, with no more queries).
 
 
 
-\includegraphics[width=0.3\textwidth]{images/ex2-sl-dt.png}
+
+
+
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=-1pt,line width=.55pt,
+  dt query/.style={circle,draw,fill=black!5,minimum size=15.5pt,inner sep=0pt,font=\small},
+  dt leaf/.style={rectangle,draw,fill=white,minimum size=12pt,inner sep=0pt,font=\small},
+  dt open/.style={circle,draw,fill=white,minimum size=4pt,inner sep=0pt},
+  dt zero/.style={above left=.6pt,inner sep=0pt,font=\scriptsize},
+  dt one/.style={above right=.6pt,inner sep=0pt,font=\scriptsize},
+  dt path/.style={line width=1.55pt}]
+  \node[dt query] (v) at (0,0) {$x_2$};
+  \node[dt query] (v0) at (-36,28) {$x_3$};
+  \node[dt query] (v1) at (36,28) {$x_3$};
+  \node[dt open] (v00) at (-54,56) {};
+  \node[dt open] (v01) at (-18,56) {};
+  \node[dt leaf] (v10) at (18,56) {$1$};
+  \node[dt open] (v11) at (54,56) {};
+  \draw (v) -- node[dt zero] {$0$} (v0);
+  \draw[dt path] (v) -- node[dt one] {$1$} (v1);
+  \draw (v0) -- node[dt zero] {$0$} (v00);
+  \draw (v0) -- node[dt one] {$1$} (v01);
+  \draw[dt path] (v1) -- node[dt zero] {$0$} (v10);
+  \draw (v1) -- node[dt one] {$1$} (v11);
+\end{tikzpicture}
+\end{center}
 
 \noindent
 Consider each leaf in the tree above. It determines a path \( \pi_1 \) from the root to the leaf.
 
 \noindent
-Now, in each such leaf (except the ones labeled by \( 1 \)), we need to continue querying the variables to determine an \textit{extension} of the assignment \( \pi_1 \), so that this extended assignment will either satisfy or falsify \( F|_{\rho} \).
+Now, in each such leaf (except the ones labeled by \( 1 \)), we need to continue querying the variables to determine an \textit{extension} of the assignment \( \pi_1 \), so that this extended assignment will either satisfy or falsify \( f|_{\rho} \).
 
 
-\includegraphics[width=0.3\textwidth]{images/ex3-sl-dt.png}
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=-1pt,line width=.55pt,
+  dt query/.style={circle,draw,fill=black!5,minimum size=15.5pt,inner sep=0pt,font=\small},
+  dt leaf/.style={rectangle,draw,fill=white,minimum size=12pt,inner sep=0pt,font=\small},
+  dt open/.style={circle,draw,fill=white,minimum size=4pt,inner sep=0pt},
+  dt zero/.style={above left=.6pt,inner sep=0pt,font=\scriptsize},
+  dt one/.style={above right=.6pt,inner sep=0pt,font=\scriptsize},
+  dt path/.style={line width=1.55pt}]
+  \node[dt query] (v) at (0,0) {$x_2$};
+  \node[dt query] (v0) at (-36,28) {$x_3$};
+  \node[dt query] (v1) at (36,28) {$x_3$};
+  \node[dt open] (v00) at (-54,56) {};
+  \node[dt open] (v01) at (-18,56) {};
+  \node[dt leaf] (v10) at (18,56) {$1$};
+  \node[dt open] (v11) at (54,56) {};
+  \draw[dt path] (v) -- node[dt zero] {$0$} (v0);
+  \draw (v) -- node[dt one] {$1$} (v1);
+  \draw[dt path] (v0) -- node[dt zero] {$0$} (v00);
+  \draw (v0) -- node[dt one] {$1$} (v01);
+  \draw (v1) -- node[dt zero] {$0$} (v10);
+  \draw (v1) -- node[dt one] {$1$} (v11);
+  \node[anchor=east,font=\small,inner sep=0pt] at (-61,56) {$\pi_1$};
+\end{tikzpicture}
+\end{center}
 \noindent
 
 Consider now the leftmost leaf. Then
 \[
-\pi_1 = \{ x_2 = 0, x_3 = 0 \}
+\pi_1 = \{ x_2 = 0, x_3 = 0 \}.
 \]
 We continue to build the tree from this leaf.
 
 \noindent
-The first (left-most) clause in \( F|_{\rho, \pi_1} \) that is non-zero is
+The first (left-most) conjunct in \( f|_{\rho\pi_1} \) that is non-zero is
 \[
-C_2|_{\rho, \pi_1} = x_5
+C_2|_{\rho\pi_1}=x_5.
 \]
-So we query \( x_5 \):
+\ACpagebreak
+\noindent So we query \( x_5 \):
+
+
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=-1pt,line width=.55pt,
+  dt query/.style={circle,draw,fill=black!5,minimum size=15.5pt,inner sep=0pt,font=\small},
+  dt leaf/.style={rectangle,draw,fill=white,minimum size=12pt,inner sep=0pt,font=\small},
+  dt open/.style={circle,draw,fill=white,minimum size=4pt,inner sep=0pt},
+  dt zero/.style={above left=.6pt,inner sep=0pt,font=\scriptsize},
+  dt one/.style={above right=.6pt,inner sep=0pt,font=\scriptsize},
+  dt path/.style={line width=1.55pt}]
+  \node[dt query] (v) at (0,0) {$x_2$};
+  \node[dt query] (v0) at (-36,28) {$x_3$};
+  \node[dt query] (v1) at (36,28) {$x_3$};
+  \node[dt query] (v00) at (-54,56) {$x_5$};
+  \node[dt open] (v01) at (-18,56) {};
+  \node[dt leaf] (v10) at (18,56) {$1$};
+  \node[dt open] (v11) at (54,56) {};
+  \node[dt open] (v000) at (-72,84) {};
+  \node[dt leaf] (v001) at (-36,84) {$1$};
+  \draw[dt path] (v) -- node[dt zero] {$0$} (v0);
+  \draw (v) -- node[dt one] {$1$} (v1);
+  \draw[dt path] (v0) -- node[dt zero] {$0$} (v00);
+  \draw (v0) -- node[dt one] {$1$} (v01);
+  \draw (v1) -- node[dt zero] {$0$} (v10);
+  \draw (v1) -- node[dt one] {$1$} (v11);
+  \draw[dt path] (v00) -- node[dt zero] {$0$} (v000);
+  \draw (v00) -- node[dt one] {$1$} (v001);
+  \draw[line width=.45pt] (-79,1) -- (-83,1) -- (-83,54) -- (-79,54);
+  \node[anchor=east,inner sep=0pt,font=\small] at (-86,27.5) {$\pi_1:\ (x_2,x_3)\gets(0,0)$};
+  \draw[line width=.45pt] (-79,58) -- (-83,58) -- (-83,83) -- (-79,83);
+  \node[anchor=east,inner sep=0pt,font=\small] at (-86,70.5) {$\pi_2:\ x_5\gets 0$};
+  \draw[->,>=stealth,densely dotted,line width=.8pt] (v000) -- (-72,101);
+  \node[below,inner sep=2pt,font=\small] at (-72,101) {Continue with $f|_{\rho\pi_1\pi_2}$};
+\end{tikzpicture}
+\end{center}
 
 \noindent
-\includegraphics[width=0.6\textwidth]{images/ex4-sl-dt.png}
-\noindent
-
-The pink path is \( \pi_1 \), the green path is \( \pi_2 \).
-
-\noindent
-Continue with \( F|_{\rho, \pi_1, \pi_2} \).
-
-\noindent
-Note that each layer in a DT can contain queries related to different clauses.
-This can happen for instance if \( \pi_i \) on one node makes 0 the next clause \( C_j \), 
-while \( \pi_i \) on a different node in the same layer doesn't nullify \( C_j \):
+Note that each layer in a decision tree can contain queries related to different conjuncts. For instance, after $000$ we query $x_7$ in $C_3$, while after $010$ we skip $C_3$ (since $x_3=1$) and query $x_6$ in $C_4$:
  
-\includegraphics[width=0.2\textwidth]{images/ex5-sl-dt.png}
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=-1pt,line width=.55pt,
+  dt query/.style={circle,draw,fill=black!5,minimum size=15.5pt,inner sep=0pt,font=\small},
+  dt leaf/.style={rectangle,draw,fill=white,minimum size=12pt,inner sep=0pt,font=\small},
+  dt open/.style={circle,draw,fill=white,minimum size=4pt,inner sep=0pt},
+  dt zero/.style={above left=.6pt,inner sep=0pt,font=\scriptsize},
+  dt one/.style={above right=.6pt,inner sep=0pt,font=\scriptsize},
+  dt path/.style={line width=1.55pt}]
+  \node[dt query] (v) at (0,0) {$x_2$};
+  \node[dt query] (v0) at (-14,28) {$x_3$};
+  \node[dt open] (v1) at (35,28) {};
+  \node[dt query] (v00) at (-56,56) {$x_5$};
+  \node[dt query] (v01) at (28,56) {$x_5$};
+  \node[dt query] (v000) at (-76,84) {$x_7$};
+  \node[dt leaf] (v001) at (-36,84) {$1$};
+  \node[dt query] (v010) at (8,84) {$x_6$};
+  \node[dt leaf] (v011) at (48,84) {$1$};
+  \draw[dt path] (v) -- node[dt zero] {$0$} (v0);
+  \draw (v) -- node[dt one] {$1$} (v1);
+  \draw[dt path] (v0) -- node[dt zero] {$0$} (v00);
+  \draw[dt path] (v0) -- node[dt one] {$1$} (v01);
+  \draw[dt path] (v00) -- node[dt zero] {$0$} (v000);
+  \draw (v00) -- node[dt one] {$1$} (v001);
+  \draw[dt path] (v01) -- node[dt zero] {$0$} (v010);
+  \draw (v01) -- node[dt one] {$1$} (v011);
+  \node[anchor=north,inner sep=0pt,font=\small] at (-76,96) {$C_3$};
+  \node[anchor=north,inner sep=0pt,font=\small] at (8,96) {$C_4$};
+\end{tikzpicture}
+\end{center}
  
 
-\subsection{Connection between canonical decision trees and CNF/DNFs}
+\subsection{Connection between canonical decision trees and CNFs/DNFs}
 
 
 
@@ -831,8 +1133,9 @@ Let $g$ be a DNF and suppose the height of the decision tree $T(g)$ is at most $
 Then $g$ can be written as an $s$-DNF and also as an $s$-CNF.
 \end{claim}
 
+\ACpagebreak
 \begin{proof}
-\textbf{Case 1: $g$ is an $s$-DNF.}
+\textbf{Writing $g$ as an $s$-DNF.}
 Let $T(g)$ be a decision tree of height $\le s$ computing $g$.
 For every root-to-leaf path $\pi$ that ends in a $1$-leaf, define the term
 \[
@@ -850,203 +1153,162 @@ Then $D \equiv g$: for every input $a\in\{0,1\}^n$, the computation of $T(g)$ on
 follows a unique path $\pi(a)$, and we have $D(a)=1$ iff $\pi(a)$ is a $1$-leaf,
 which holds iff $g(a)=1$. Hence $g$ is an $s$-DNF.
 
-\textbf{Case 2: $g$ is an $s$-CNF.}
-Apply Step~1 to the function $\neg g$. The same decision tree with leaf labels
+\textbf{Writing $g$ as an $s$-CNF.}
+Apply the first part to the function $\neg g$. The same decision tree with leaf labels
 flipped computes $\neg g$, and its height is still $\le s$. Therefore $\neg g$ has
 an $s$-DNF representation
 \[
-\neg g \;\equiv\; \bigvee_{j} \bigwedge_{i\in I_j} \ell_i ,
+\neg g \;\equiv\; \bigvee_{j} \bigwedge_{i\in I_j} \ell_{ij} ,
 \]
 where each conjunction has at most $s$ literals. Negating both sides and using De
 Morgan's laws gives
 \[
 g \;\equiv\; \neg(\neg g)
-\;\equiv\; \neg\left(\bigvee_{j} \bigwedge_{i\in I_j} \ell_i\right)
-\;\equiv\; \bigwedge_{j}\;\neg\left(\bigwedge_{i\in I_j} \ell_i\right)
-\;\equiv\; \bigwedge_{j}\;\bigvee_{i\in I_j} \neg \ell_i .
+\;\equiv\; \neg\left(\bigvee_{j} \bigwedge_{i\in I_j} \ell_{ij}\right)
+\;\equiv\; \bigwedge_{j}\;\neg\left(\bigwedge_{i\in I_j} \ell_{ij}\right)
+\;\equiv\; \bigwedge_{j}\;\bigvee_{i\in I_j} \neg \ell_{ij} .
 \]
-Each clause $\bigvee_{i\in I_j} \neg \ell_i$ has size at most $s$, and hence $g$ is
+Each clause $\bigvee_{i\in I_j} \neg \ell_{ij}$ has size at most $s$, and hence $g$ is
 an $s$-CNF.
 \end{proof}
 
 
 
-In other words, a canonical decision tree for \( F \) decides \( \neg F \),
-if we consider the assignments on 0-leafs.
-Thus, if we turn these ANDs corresponding to these assignments to OR of the negated literals, and AND all these ORs, 
-we get a CNF computing \( F \).
+In other words, consider the paths ending in 0-leaves. For each such path take the OR of the negations of the literals on the path, and AND all these ORs. We get a CNF computing $g$.
 
-Given the  claim above, we can rephrase the Switching Lemma (\Cref{thm:Switching-Lemma}) in the terminology of decision tree height as follows: 
+Given the claim above, it suffices to prove the following stronger version of the Switching Lemma (\Cref{thm:Switching-Lemma}):
 
 \begin{theorem}[Switching Lemma; Decision tree version]\label{thm:SL-DT-version}
 If \( f \) is an \( r \)-DNF with \( n \) variables 
 and \( \rho \) is a random restriction as above with 
-\( p < \frac{1}{9} \),
+\( 0<p \leq \frac{1}{9} \),
 then with probability \( \leq (9pr)^s \), the height of \( T(f|_{\rho}) \) 
 is bigger than \( s \).
 \end{theorem}
 
-This means that \( f|_{\rho} \) \textbf{cannot} be written as an \( s \)-CNF 
-with probability at most \( (9pr)^s \).
+Indeed, if $f|_{\rho}$ \emph{cannot} be written as an $s$-CNF, then by the claim the height of $T(f|_{\rho})$ must be bigger than $s$.
 
 \subsection*{Discussion of the main idea behind the proof}
 
-Let \( \mathcal{R}_{\rho} \) be the distribution of random restrictions, 
-taken with probability \( P_{\rho}[X_i = *] = p \) as before.
-Let \( S \) be the set of ``bad'' restrictions \( \rho \in \mathcal{R}_{\rho} \).
-That is, restrictions for which \( T(f|_{\rho}) \) has height \( > s \).
-We wish to bound from above \( P_{\rho\in \mathcal R}[\rho \in S] \).
+Let \( S \) be the set of \emph{bad} restrictions \( \rho \). That is, restrictions for which \( T(f|_{\rho}) \) has height \( >s \). We wish to bound from above \( \Pr_{\mathcal R}[S] \), where $\mathcal R$ is the distribution of partial restrictions $\rho$ to the variables $\bar x$ defined above. We write $\Pr_{\mathcal R}[\rho]$ for the probability of picking the particular restriction $\rho$.
 
-A priori, we only have the trivial bound:
+For the sake of illustration, let's assume that $S$ contained a \emph{single} restriction $\rho$. We shall compare the probability of picking $\rho$ with that of picking a restriction $\rho\sigma$ that is \emph{longer}, namely, fixes $s$ additional variables. Can we always do this? Indeed, since $\rho$ is bad, there is a path of length $>s$ in $T(f|_\rho)$, and the variables queried along this path are distinct and were all left free by $\rho$.
+
+How does this help us? Here is a simple example. Let us first extend the assignment by one bit. Suppose that $\rho$ leaves $x_i$ free and $\sigma$ assigns 0 to $x_i$. We have
 \[
-P_{\rho \in \mathcal{R}_{\rho}}[\rho \in S] \leq 1,
+ \Pr_{\mathcal R}[\rho]=\frac{2}{1-p}\cdot p\cdot\Pr_{\mathcal R}[\rho\sigma].
 \]
-namely, 100\% of restrictions in \( \mathcal{R}_{\rho} \) are bad.
+Why? Recall that we leave $x_i$ free with probability $p$, and fix it to 0 with probability $(1-p)/2$. We make our choices independently, and for all variables except $x_i$ the choices are precisely the same in $\rho$ and $\rho\sigma$. Thus, we can obtain $\rho$ from $\rho\sigma$ by ``un-choosing'' the value 0 assigned to $x_i$ by $\sigma$ (this means dividing by $(1-p)/2$) and instead choosing this variable to be free (this means multiplying by $p$).
 
-We show how to reduce this probability by a factor of about \( \left( \frac{1}{4} \right)^s \).
-Namely, get:
+The same argument holds if $\sigma$ assigns 1 to $x_i$. Now, since $p\leq 1/9$, we get
 \[
-P_{\rho \in \mathcal{R}_{\rho}}[\rho \in S] \leq \left( \frac{1}{4} \right)^s \cdot (\text{small number}).
+ \Pr_{\mathcal R}[\rho]=\frac{2p}{1-p}\cdot\Pr_{\mathcal R}[\rho\sigma]
+ \leq \frac{2\cdot(1/9)}{1-1/9}\cdot\Pr_{\mathcal R}[\rho\sigma]
+ =\frac14\cdot\Pr_{\mathcal R}[\rho\sigma].
 \]
-
-But how can we show this?
-The idea is to show that the probability of the event of picking a bad restriction 
-is bounded from above by the probability of picking a restriction from a \emph{different} 
-set of restrictions, denoted \( T \).
-
-For the sake of illustration, let's assume that  \( S \) contained a \emph{single} restriction \( \rho \). So our goal would be easy to achieve: we shall bound the probability of picking $\rho$ by the probability of picking a restriction that is longer by  $s$ 
- restricted variables because we have 
-\[
-\Pr_{\mathcal{R}}[S] \leq \frac{1}{4^s}\cd \Pr_{\mathcal{R}}[\{\rho\}] \leq \frac{1}{4^s} 
-\quad \text{(because trivially \( \Pr_{\mathcal{R}}[\{\rho\}] \leq 1\))}
-\]
-for every restriction \( \rho \) to \( s \) additional variables.
-The first inequality follows by the fact that making a restriction \emph{longer}, namely restricting more variables,  
-only \emph{increases} its probability  since fixing a \emph{single} variable 
-to \( \{0,1\} \) has probability (recall  $p<1/9)$: 
-\[
-\frac{1 - p}{2} > \frac{8p}{2} = \frac{4}{9},
-\]
-while fixing a variable to \( * \), i.e., leaving it free, has probability only \( < \frac{1}{9} \).
-
-Here is a simple example when extending the assignment by one bit. Let $\rho$ be a restriction and assume we extend it by one bit to $\rho\sigma$ (namely, $|\sigma|=1$). We have 
-$\Pr_{\mathcal{R}}[\rho] = \frac{2}{1 - p} \cdot p \cdot \Pr_{\mathcal{R}}[\rho\sigma]$, because we can obtain $\rho$ from $\rho\sigma$ and un-choosing the variable  fixed by $\sigma$ (this means dividing by $(1-p)/2$) and instead choosing this variable to be free (this means multiplying by $p$). In other words, we get:  
-\[
-\Pr_{\mathcal{R}}[\rho] = \frac{2}{1 - p} \cdot p \cdot \Pr_{\mathcal{R}}[\rho\sigma] 
-<  \frac{2}{8/9} \cdot \frac{1}{9} \cd\Pr_{\mathcal{R}}
-[\rho\sigma] = \frac{1}{4}\cd
- \Pr_{\mathcal{R}}[\rho\sigma]\le 1/4.
-\]
+In other words, making a restriction longer \emph{increases} its probability. Repeating the same argument for each of the $s$ additional variables, we get
+\begin{equation}\label{eq:sl-mass}
+ \Pr_{\mathcal R}[\rho]=\left(\frac{2p}{1-p}\right)^s
+ \Pr_{\mathcal R}[\rho\sigma]\leq \frac{1}{4^s}.
+\end{equation}
+Indeed, $\Pr_{\mathcal R}[\rho\sigma]\leq 1$. Thus, if $S$ contained only $\rho$, we would get $\Pr_{\mathcal R}[S]\leq 1/4^s$.
 
 
 
 
 
-\begin{figure}
+\begingroup
+\setlength{\intextsep}{4pt}
+\begin{figure}[H]
 \centering
-
-\includegraphics{images/switching-mappin-rho.png}
-
-\textbf{Distribution \( \mathcal{R} \) (both sides are the same distribution)}
-\[
-\rho \longrightarrow \rho\sigma
-\]
-\caption{Mapping bad restrictions \( \rho\in S_{\beta \pi\gamma} \) via the mapping $\Theta_1$ (notation will become clearer later) to a restriction \( \rho\sigma \) with bigger probability.
-The event (of picking) \( \rho \) is depicted as a smaller size circle than the event (of picking) \( \rho\sigma \),
-to represent their respective probabilities (weight or ``mass'' in the probability distribution \( \mathcal{R} \)).}
+\begin{tikzpicture}[x=1pt,y=.81pt,>=stealth,line width=.55pt,font=\small]
+  \foreach \xx in {0,122}{
+    \draw[fill=black!2] (\xx,0) ellipse (39pt and 36pt);
+    \node at (\xx,55) {$\mathcal R$};
+  }
+  \foreach \yy/\rad in {-24/2.6,0/3.2,24/2.2}{
+    \filldraw[fill=black!22] (0,\yy) circle (\rad pt);
+    \filldraw[fill=black!22] (122,\yy) circle [radius={2.6*\rad pt}];
+    \draw[->] ({\rad+2},\yy) -- ({120-2.6*\rad},\yy);
+  }
+  \node at (-14,0) {$\rho$};
+  \node at (144,0) {$\rho\sigma$};
+  \node[above] at (61,0) {$\Theta_1$};
+\end{tikzpicture}
+\caption{Both sides depict the same distribution $\mathcal R$. We map $\rho$ to a restriction $\rho\sigma$ of bigger probability (depicted by a bigger circle). How do we avoid counting the same $\rho\sigma$ twice?}
 \end{figure}
+\endgroup
  
+\ACpagebreak
+But we need to do something similar for \emph{all} restrictions in $S$. For each $\rho\in S$ let us pick \emph{one} restriction $\rho\sigma$ extending $\rho$ by $s$ additional variables. Which variables we assign and what values we assign to them may depend on $\rho$. Denote this mapping by $\Theta_1$, namely, $\Theta_1(\rho)=\rho\sigma$.
 
-But we need to do something similar not to merely a single assignment \( \rho \), but rather \emph{all} assignments in  \( S \).
-To show that the sum of the probabilities of \emph{all} of the restrictions in \( S \) is at most 
-\(\frac{1}{4^s} \cdot (\text{small number})\), we can try showing that \emph{each} \( \rho \in S \) can be mapped to a 
-\emph{distinct} restriction \( \rho_0 \) as above. 
-
-If the mapping, denoted \( \Theta \), is done to \emph{distinct} restrictions, that is, the mapping is 
-\emph{one-to-one} (\emph{``injective''}), then we know that the sum of all probabilities of picking bad restrictions, 
-namely the event of picking a restriction from \( S \), is mapped to the \emph{event} of picking a restriction in the 
-\emph{image} of \( \Theta \); and
-because every event has probability smaller than 1 we finish. 
-
-We explain this in more detail as follows. We have the following 
+By \Cref{eq:sl-mass} we have
 \[
-\Pr_{\mathcal{R}}[S] = \sum_{\rho \in S} \Pr_{\mathcal{R}}[\rho] = 
-\sum_{\rho \in S} \left(\frac{1}{4^s} \cdot \Pr_{\mathcal{R}}[\Theta(\rho)]\right) =
-\frac{1}{4^s} \cdot \sum_{\rho \in S} \Pr_{\mathcal{R}}[\Theta(\rho)].
+ \Pr_{\mathcal R}[S]=\sum_{\rho\in S}\Pr_{\mathcal R}[\rho]
+ =\left(\frac{2p}{1-p}\right)^s
+ \sum_{\rho\in S}\Pr_{\mathcal R}[\Theta_1(\rho)].
 \]
-
-Now, we would  like to claim that 
+Can we now claim that
 \[
-\sum_{\rho \in S} \Pr_{\mathcal{R}}[\Theta(\rho)] \leq 1
+ \sum_{\rho\in S}\Pr_{\mathcal R}[\Theta_1(\rho)]\leq 1\,?
 \]
-and finish. But this is not necessarily true for every sum of probabilities: if the map \( \Theta \) is 
-not one-to-one we may end up adding an event with a very large probability more than once, for example, 
-hence exceeding one.  
+When would this be true? Suppose we managed to map \emph{distinct} restrictions $\rho\in S$ to \emph{distinct} restrictions $\rho\sigma$, namely, the mapping $\Theta_1$ is \emph{one-to-one} (\emph{injective}). Then the last sum is precisely the probability of an \emph{event}, namely, the event of picking a restriction in the \emph{image} of $\Theta_1$. Indeed, we have
+\[
+ \sum_{\rho\in S}\Pr_{\mathcal R}[\Theta_1(\rho)]
+ =\sum_{\tau\in\Theta_1(S)}\Pr_{\mathcal R}[\tau]
+ =\Pr_{\mathcal R}[\Theta_1(S)]\leq 1.
+\]
+This would conclude the proof, since we would get
+$\Pr_{\mathcal R}[S]\leq (2p/(1-p))^s\leq (9p/4)^s\leq (9pr)^s$
+(recall that $1-p\geq 8/9$ and $r\geq 1$).
 
- %But we need to do something similar not to merely a single assignment \( \rho \), but rather all \( S' \).
-%To show that the sum of the probabilities of \emph{all} of the restrictions in \( S' \) is at most \(\frac{1}{4^s} \cdot (\text{small number})\), we can try showing that \emph{each} \( \rho \in S' \) can be mapped to a \emph{distinct} restriction \( \rho_0 \) as above. 
+But what happens if two different restrictions $\rho,\rho'\in S$ are mapped to the \emph{same} restriction $\tau$? Then in the sum over $\rho\in S$ we add $\Pr_{\mathcal R}[\tau]$ \emph{twice}, whereas in the sum over the \emph{image} we add it only \emph{once}! So we cannot simply bound the sum by~1.
 
-%If the mapping, denoted \( \Theta \), is done to \emph{distinct} restrictions, that is, the mapping is \emph{one-to-one} (\emph{``injective''}), then we know that the sum of all probabilities of picking bad restrictions, namely the event of picking a restriction from \( S' \), is mapped to the event of picking a restriction in the \emph{image} of \( \Theta \).
+How do we get around this problem? We shall give, together with $\rho\sigma$, some small \emph{helper code}, such that given $\rho\sigma$ and the helper code we can \emph{recover} $\rho$.
 
-%But because every event has probability smaller than one we finish. We explain it as follows:
-%\[
-%\Pr_{\mathcal{R}}[S'] = \sum_{\rho \in S'} \Pr_{\mathcal{R}}[\rho] %= 
-%\sum_{\rho \in S'} \left(\frac{1}{4^s} \cdot \Pr_{\mathcal{R}}[\Theta(\rho)]\right) %=
-%\frac{1}{4^s} \cdot \sum_{\rho \in S'} \Pr_{\mathcal{R}}[\Theta(\rho)].
-%\]
+For instance, suppose that the helper code consists of a single bit. Consider all the restrictions in $S$ whose helper code is 0. Can two different such restrictions be mapped to the same $\rho\sigma$? No! Otherwise, given $\rho\sigma$ and the bit 0, how would we know which of the two restrictions to recover? Hence, the mapping $\Theta_1$ is one-to-one on this set of restrictions, and the sum of the probabilities of their images is at most~1, as above. The same holds for the restrictions whose helper code is 1. So the sum over all $\rho\in S$ is at most $1+1=2$.
 
-%Now, we'd like to claim that 
-%\[
-%\sum_{\rho \in S'} \Pr_{\mathcal{R}}[\Theta(\rho)] %\leq 1
-%\]
-%and finish. But this is not necessarily true for %every sum of probabilities: if the map \( \Theta \) is not one-to-one we may end up adding an event with a very large probability more than once, for example, hence exceeding one. 
+In general, we get an upper bound of 1 for \emph{each} possible helper code. We shall see that there are at most $(4r)^s$ such codes. Thus the sum over all $\rho\in S$ is at most $(4r)^s$. Had we replaced $(2p/(1-p))^s$ by $1/4^s$, we would get only $(4r)^s/4^s=r^s$, which tells us nothing! This is why we kept the exact factor $(2p/(1-p))^s$. We get
+\[
+ \Pr_{\mathcal R}[S]\leq (4r)^s\left(\frac{2p}{1-p}\right)^s
+ =\left(\frac{8pr}{1-p}\right)^s\leq(9pr)^s,
+\]
+where the last inequality follows from $1-p\geq 8/9$.
 
-The way to ensure
-$\sum_{\rho \in S} \Pr_{\mathcal{R}}[\Theta(\rho)] \leq 1
-$
-is by making sure \( \Theta \) is one-to-one, 
-hence we do not count probabilities more than once.
-In other words, picking restrictions from \(\text{Image}(\Theta(S))\) is an \emph{event} of our probability distribution, and so an event has always probability at most one.
-
+\ACpagebreak
 \subsection{Constructing the one-to-one map}
 
 
 \begin{tcolorbox}[colframe=white, colback=blue!4, boxrule=0mm, sharp corners]
-\textbf{The upshot of argument}
+\textbf{The upshot of the argument}
 \begin{enumerate}
-    \item Our goal is to show there is a \emph{one-to-one} mapping from bad restrictions \( \rho \in S \) to some set of  \emph{longer} restrictions \( \rho\sigma\in S' \). 
-A \emph{bad} restriction here means a restriction $\rho$ for which \( T(f{\rst}\rho) \) has depth \( > s \). 
-    \item If we achieve such a mapping, as explained above, we can conclude that the event of picking a bad restriction is small enough, and roughly bounded from above: \( \Pr_{\mathcal{R}}[\rho \in S ] \leq \frac{1}{4^s} \cdot \Pr_{\mathcal{R}}[ \rho \in S' ] \le \frac{1}{4^s}\), which will be sufficient for us.   
-    \item The main challenge is showing the mapping is \emph{one-to-one}. For this purpose,  we roughly build a map that codes bad restrictions \( \rho \in S \) by longer restrictions \( \rho\sigma \), such that given \( \rho\sigma \), we can completely \emph{recover} the restriction \( \rho \) whose code is \( \rho\sigma \) (hence, the map is one-to-one, because distinct restrictions must be mapped to distinct codes).
-    \smallskip 
-    
-     \textbf{Note:} \emph{A prior}, if we know \( \rho\sigma \), it does not mean we can recover \( \rho \), because a different \( \rho' \) can be mapped to \( \rho'\sigma' = \rho\sigma \) (because the \emph{ domains} of the 0-1 assignment in \( \rho \) and \( \rho' \), as well as the domain of   $\sigma$ and $\sigma'$ may be different).
-    
-    \item Formally, to be able to recover the source restriction $\rho$ from $\rho\sigma$ we shall encode  \( \rho \) by \( \rho\sigma\) \emph{plus some small helper code.} Since these codes will be small, they will not damage our upper bound. Informally, one can think about it as showing that the mapping $\rho$ to $\rho\sigma$ is one-to-few (e.g., if the helper code is one bit, we get a one-to-two mapping, which will still be enough to conclude the upper bound on the probability of picking a bad restriction). 
+    \item Our goal is to encode a bad restriction $\rho$ by a longer restriction $\rho\sigma$ in such a way that we can completely \emph{recover} $\rho$.
+
+    \textbf{Note:} \emph{A priori}, if we know $\rho\sigma$, it does not mean we can recover $\rho$. Indeed, a different $\rho'$ may be mapped to $\rho'\sigma'=\rho\sigma$, since the variables fixed by $\rho$ and $\rho'$ may be different. For example, both $(*,1,*)$ and $(1,*,*)$ can be extended to $(1,1,*)$. How do we know which variable was fixed by $\sigma$?
+
+    \item To be able to recover $\rho$ we shall encode it by $\rho\sigma$ \emph{plus some small helper code}. Informally, one can think about it as showing that the mapping from $\rho$ to $\rho\sigma$ is few-to-one (e.g., if the helper code is one bit, we get at most two restrictions mapped to the same restriction).
     
     \item  \label{it:recover-code-SL-upshot}
-    The code for $\rho\sigma$  and its helper code are built based on the following  idea: consider a bad restriction \( \rho \in S \), and let \( \pi \) be the first (leftmost) path in \( T(f{\rst}\rho) \) exceeding length \( s \). 
-        (We shall prune this path to length \( s \) precisely.)
-Then, given only \( \rho\sigma \) and the helper code, we will be able to recover which variables were assigned in \( \rho\sigma \) by this path \( \pi \).     
- This will mean that we are able to recover which variables were assigned by $\sigma$ (the variables assigned by $\pi$ and $\sigma$ are the same). Which in turn, means we are able to know which variables are assigned by $\rho$ (note that variables assigned by $\rho$ cannot be then re-assigned along $\pi$ in the tree $T(f{\rst}\rho)$). Given $\rho\sigma$ and knowing which variable was assigned by either $\rho$ or $\sigma$ allows us to recover $\rho$.  
+    Consider the first (leftmost) path in $T(f{\rst}_{\rho})$ exceeding length $s$. We shall prune this path to length $s$ precisely. The variables assigned by $\sigma$ will be precisely those queried along this part of the path. Given $\rho\sigma$ and the helper code, we shall recover these variables. We then simply put back the stars!
 \end{enumerate}
 \end{tcolorbox}
 
 \subsection{Proving the Switching Lemma}
-We now have the sufficient concepts to formally prove the switching lemma. 
+We now have the concepts needed to formally prove the Switching Lemma.
  
 Let \( \rho \in S \) be a bad restriction, namely a restriction under which the canonical decision tree height of $f{\rst_\rho}$ is more than $s$.  
-Let \( \pi \) be the \emph{first} path in \( T(f{\rst_{\rho}}) \) with length \( > s \) (this is based on the orders we fixed for terms in the DNF and the order of literals in each AND).
+Consider the first (leftmost) root-to-leaf path in $T(f{\rst}_{\rho})$ with length $>s$, taking the 0-edge before the 1-edge. Denote by $\pi$ the first $s$ edges of this path.
 
 
 
 
+\ACpagebreak
 \subsubsection{Running example (continued)}\label{sec:running-example}
 We shall continue with our $r$-DNF example. We will see how to encode, and then decode back, bad restrictions $\rho\in S$ based on this example.  Recall the DNF $f$: 
 \[
-f = (x_1 \wedge x_2 \wedge x_4 \wedge \bar{x}_3) \vee (x_5 \wedge \bar{x}_2 \wedge x_4) \vee (\bar{x}_3 \wedge x_4 x_7) \vee (x_6 \wedge \bar{x}_5) \vee \dots
+f = (x_1 \wedge x_2 \wedge x_4 \wedge \bar{x}_3) \vee (x_5 \wedge \bar{x}_2 \wedge x_4) \vee (\bar{x}_3 \wedge x_4 \wedge x_7) \vee (x_6 \wedge \bar{x}_5).
 \]
-Let $\rho$ be the following restriction, that we shall assume is a bad one: 
+Let $s=4$ and recall our restriction $\rho$:
 \[
 \rho \in S:\qquad
 \begin{array}{c|ccccccc}
@@ -1054,42 +1316,161 @@ Let $\rho$ be the following restriction, that we shall assume is a bad one:
 \text{value of }  \rho  & 1   & *   & *   & 1   & *   & *   & *
 \end{array}
 \]
-When applying $\rho$ to $f$ we get:
-
-\[
-f{\rst}_{\rho} = (x_2 \wedge \bar{x}_3) \vee (x_5 \wedge \bar{x}_2) \vee (x_6 \wedge x_5) \vee \dots
-\]
+\ACpagebreak
 Consider the canonical tree representation \(T(f{\rst}_{\rho})\), depicted in the picture below:
-\includegraphics{canonical-tree-of-rho-example.png}
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=-1pt,line width=.55pt,
+  dt query/.style={circle,draw,fill=black!5,minimum size=15.5pt,inner sep=0pt,font=\small},
+  dt leaf/.style={rectangle,draw,fill=white,minimum size=12pt,inner sep=0pt,font=\small},
+  dt open/.style={circle,draw,fill=white,minimum size=4pt,inner sep=0pt},
+  dt zero/.style={above left=.6pt,inner sep=0pt,font=\scriptsize},
+  dt one/.style={above right=.6pt,inner sep=0pt,font=\scriptsize},
+  dt path/.style={line width=1.55pt}]
+  \node[dt query] (v) at (132,0) {$x_2$};
+  \node[dt query] (v0) at (78,28) {$x_3$};
+  \node[dt query] (v1) at (186,28) {$x_3$};
+  \node[dt query] (v00) at (48,56) {$x_5$};
+  \node[dt query] (v01) at (108,56) {$x_5$};
+  \node[dt leaf] (v10) at (158,56) {$1$};
+  \node[dt query] (v11) at (214,56) {$x_6$};
+  \node[dt query] (v000) at (25,84) {$x_7$};
+  \node[dt leaf] (v001) at (71,84) {$1$};
+  \node[dt query] (v010) at (95,84) {$x_6$};
+  \node[dt leaf] (v011) at (121,84) {$1$};
+  \node[dt query] (v110) at (190,84) {$x_5$};
+  \node[dt query] (v111) at (238,84) {$x_5$};
+  \node[dt query] (v0000) at (11,112) {$x_6$};
+  \node[dt leaf] (v0001) at (39,112) {$1$};
+  \node[dt leaf] (v0100) at (84,112) {$0$};
+  \node[dt leaf] (v0101) at (106,112) {$1$};
+  \node[dt leaf] (v1100) at (179,112) {$0$};
+  \node[dt leaf] (v1101) at (201,112) {$0$};
+  \node[dt leaf] (v1110) at (227,112) {$1$};
+  \node[dt leaf] (v1111) at (249,112) {$0$};
+  \node[dt leaf] (v00000) at (0,140) {$0$};
+  \node[dt leaf] (v00001) at (22,140) {$1$};
+  \draw[dt path] (v) -- node[dt zero] {$0$} (v0);
+  \draw (v) -- node[dt one] {$1$} (v1);
+  \draw[dt path] (v0) -- node[dt zero] {$0$} (v00);
+  \draw (v0) -- node[dt one] {$1$} (v01);
+  \draw (v1) -- node[dt zero] {$0$} (v10);
+  \draw (v1) -- node[dt one] {$1$} (v11);
+  \draw[dt path] (v00) -- node[dt zero] {$0$} (v000);
+  \draw (v00) -- node[dt one] {$1$} (v001);
+  \draw (v01) -- node[dt zero] {$0$} (v010);
+  \draw (v01) -- node[dt one] {$1$} (v011);
+  \draw (v11) -- node[dt zero] {$0$} (v110);
+  \draw (v11) -- node[dt one] {$1$} (v111);
+  \draw[dt path] (v000) -- node[dt zero] {$0$} (v0000);
+  \draw (v000) -- node[dt one] {$1$} (v0001);
+  \draw (v010) -- node[dt zero] {$0$} (v0100);
+  \draw (v010) -- node[dt one] {$1$} (v0101);
+  \draw (v110) -- node[dt zero] {$0$} (v1100);
+  \draw (v110) -- node[dt one] {$1$} (v1101);
+  \draw (v111) -- node[dt zero] {$0$} (v1110);
+  \draw (v111) -- node[dt one] {$1$} (v1111);
+  \draw (v0000) -- node[dt zero] {$0$} (v00000);
+  \draw (v0000) -- node[dt one] {$1$} (v00001);
+  \draw[line width=.45pt] (-6,1) -- (-10,1) -- (-10,54) -- (-6,54);
+  \node[anchor=east,inner sep=0pt,font=\small] at (-13,27.5) {$\pi_1$};
+  \draw[line width=.45pt] (-6,58) -- (-10,58) -- (-10,82) -- (-6,82);
+  \node[anchor=east,inner sep=0pt,font=\small] at (-13,70) {$\pi_2$};
+  \draw[line width=.45pt] (-6,86) -- (-10,86) -- (-10,111) -- (-6,111);
+  \node[anchor=east,inner sep=0pt,font=\small] at (-13,98.5) {$\pi_3$};
+\end{tikzpicture}
+\end{center}
 
-Consider the first path (to the left) denoted $\pi$ with length bigger than $s$. This leftmost ``first''  path---witnessing that $\rho$ is a bad restriction---is  marked in yellow. We first trim it to length \emph{precisely}  $s$.
-We are going to \emph{encode} $\rho$ with the help of this path. On the other hand, given the code for $\rho$ we shall \emph{not} need to know this path or in general the tree \(T(f{\rst}_{\rho})\). We will be able to \emph{recover} (namely, decode) the restriction $\rho$ from its code, using \emph{only} the code (and knowing $f$)  (see \Cref{it:recover-code-SL-upshot} above).  
+The first path (to the left) has length 5, so $\rho$ is indeed a bad restriction. We trim it to length \emph{precisely} $s=4$. The part in bold is $\pi$, querying $x_2,x_3,x_5,x_7$.
+We are going to \emph{encode} $\rho$ with the help of this path. On the other hand, given the code for $\rho$ we shall \emph{not} need to know this path or, in general, the tree \(T(f{\rst}_{\rho})\). We will be able to \emph{recover} (namely, decode) the restriction $\rho$ from its code, using \emph{only} the code (and knowing $f$)  (see \hyperref[it:recover-code-SL-upshot]{\textcolor{blue!50!black}{Item~\ref*{it:recover-code-SL-upshot} on page~\pageref*{it:recover-code-SL-upshot}}}).
+
+Let us see what happens to $f$ as we apply $\rho$ and then go along this path. We have
+\[
+\begin{aligned}
+ f|_{\rho}&=\underbrace{(x_2\land\bar x_3)}_{C'_1|_{\rho}}
+  \lor(x_5\land\bar x_2)\lor(\bar x_3\land x_7)\lor(x_6\land\bar x_5),\\
+ f|_{\rho\pi_1}&=\underbrace{x_5}_{C'_2|_{\rho\pi_1}}
+  \lor x_7\lor(x_6\land\bar x_5),\\
+ f|_{\rho\pi_1\pi_2}&=\underbrace{x_7}_{C'_3|_{\rho\pi_1\pi_2}}\lor x_6.
+\end{aligned}
+\]
+In each line we have marked the first non-zero term. These are precisely the terms from which we query the variables along $\pi$.
 
 
 
-
+\ACpagebreak
 \subsubsection{Coding $\rho$}
-Look at  \Cref{fig:example-dec-tree-encoding-bad-assignments}, which shows a coding procedure for the canonical decision tree above: 
+Look at \Cref{fig:example-dec-tree-encoding-bad-assignments}. Each column in the top table corresponds to one of the three parts $\pi_1,\pi_2,\pi_3$ of our path.
 
 \begin{figure}[H]
-\includegraphics[width=\textwidth]{images/coding-sl-ex1-a.png}
-\caption{Example of coding a bad restriction by looking at the left-most path whose length exceeds $s$ in $T(f|\rho)$. 
-%Note: On the same depth (but different paths) in the tree, different variables can be queried. Here, at depth 3, we query \( x_7 \) and \( x_6 \) at different paths.%
-}
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt,font=\small,
+  every node/.style={inner sep=0pt},rule/.style={black!45,line width=.35pt}]
+  % One column per block of queries on the path.
+  \draw[line width=.4pt] (0,19)--(328,19);
+  \fill[orange!14] (0,117) rectangle (328,153);
+  \draw[line width=.6pt] (0,0)--(328,0);
+
+  \draw[rule] (0,65)--(328,65);
+  \draw[rule] (0,117)--(328,117);
+  \draw[line width=.6pt] (0,153)--(328,153);
+  \draw[rule] (108,0)--(108,153);
+  \newcommand{\ACrow}[5]{%
+    \node[anchor=west] at (5,#1) {#2};
+    \node at (153,#1) {#3};
+    \node at (232,#1) {#4};
+    \node at (296,#1) {#5};}
+  \ACrow{10}{Term on the path}{$C'_1=C_1$}{$C'_2=C_2$}{$C'_3=C_3$}
+  \ACrow{28}{Original term}{$x_1\land\mathbf{x}_2\land x_4\land\overline{\mathbf{x}}_3$}
+              {$\mathbf{x}_5\land\bar x_2\land x_4$}{$\bar x_3\land x_4\land\mathbf{x}_7$}
+  \ACrow{43}{Restriction so far}{$\rho$}{$\rho\pi_1$}{$\rho\pi_1\pi_2$}
+  \ACrow{57}{Remaining term}{$x_2\land\bar x_3$}{$x_5$}{$x_7$}
+  \ACrow{74}{Queries $\beta_i$}{$(x_2,x_3)$}{$(x_5)$}{$(x_7)$}
+  \ACrow{91}{Path assignment $\pi_i$}{$x_2=0,\ x_3=0$}{$x_5=0$}{$x_7=0$}
+  \ACrow{108}{Satisfying assignment $\sigma_i$}{$x_2=1,\ x_3=0$}{$x_5=1$}{$x_7=1$}
+  \ACrow{126}{Code $\beta'_i$ for $\beta_i$}{$(2,0)\,(4,1)$}{$(1,1)$}{$(3,1)$}
+  \ACrow{144}{Code $\pi'_i$ for $\pi_i$}{$00$}{$0$}{$0$}
+  % The positions of the new assignments are visible here only for illustration.
+  \fill[orange!14] (0,196) rectangle (328,215);
+  \draw[rule] (0,179)--(328,179);
+  \draw[line width=.6pt] (0,215)--(328,215);
+  \draw[rule] (108,162)--(108,215);
+  \foreach \y/\txt in {170/{Variable},188/{Original restriction $\rho$},206/{Longer restriction $\rho\sigma$}}
+    \node[anchor=west] at (5,\y) {\txt};
+  \foreach \x/\i/\old/\new in {124/1/1/1,155/2/*/{\mathbf{1}},186/3/*/{\mathbf{0}},
+                              217/4/1/1,248/5/*/{\mathbf{1}},279/6/*/*,310/7/*/{\mathbf{1}}}{
+    \node at (\x,170) {$x_{\i}$};
+    \node at (\x,188) {$\old$};
+    \node at (\x,206) {$\new$};
+  }
+\end{tikzpicture}
+\caption{Coding a bad restriction. The shaded rows give the code $(\rho\sigma,\beta',\pi')$. The bold entries in $\rho\sigma$ show where we put $\sigma$. Their positions are of course \emph{not} marked in the code!}
 \label{fig:example-dec-tree-encoding-bad-assignments}
 \end{figure}
   
-To explain this diagram  and the coding procedure in general we use the following notation:
+Notice the difference between $\pi_1$ and $\sigma_1$. Along the path we assign $x_2,x_3$ the values $00$. But to \emph{satisfy} $C'_1|_\rho=x_2\land\bar x_3$ we assign them $10$. Similarly, $\sigma_2$ and $\sigma_3$ assign 1 to $x_5$ and $x_7$, respectively. We put these values in $\rho\sigma$.
+
+How did we get $\beta'_1$? We record the positions of $x_2,x_3$ in the \emph{original} term $C_1=x_1\land x_2\land x_4\land\bar x_3$, namely 2 and 4. (Why the original term? When decoding we do not yet know $\rho$!) We attach a 1 to the last position in each block and a 0 to each of the others. Hence $(2,0),(4,1)$. Similarly, why is $\beta'_3=(3,1)$? Although only $x_7$ remains when we get to $C_3$, its position in $\bar x_3\land x_4\land x_7$ is 3.
+
+So what do we actually write down? Reading the shaded rows we get
+\[
+\begin{aligned}
+ \rho\sigma&=(1,1,0,1,1,*,1),\\
+ \beta'&=(2,0)\,(4,1)\,(1,1)\,(3,1),\\
+ \pi'&=0000.
+\end{aligned}
+\]
+We do not have to specify the variables queried, nor even the terms $C'_1,C'_2,C'_3$. We shall see how to recover them.
+
+\ACpagebreak
+\noindent To explain this diagram  and the coding procedure in general we use the following notation:
 \begin{itemize}
-    \item \( C'_1, \dots, C'_k \) : the conjuncts (ANDs, or terms) in $f{\rst}_\rho$ from which the variables are queried along the yellow path, in order of terms (from left to right, based on the fixed ordering we assumed). Note that 
-$$C'_i = C_j{\rst}_{\rho\pi_1\dots\pi_{i-1}},$$
- for some $j$ not necessarily equal to $i$ (this is because some terms $C_j$ become zero along the path, namely under $\rho\pi_1\dots\pi_{\ell}$ (some $\ell \le k$), so there is no variable to query in this term, and we need to skip to the next nonzero term in $f{\rst}_{\rho\pi_1\dots\pi_{\ell}}$). 
-    \item \( \beta_1, \dots, \beta_k \) : the tuples of variables that we queried in each term $C'_1,\dots,C'_k$  along the yellow path, in order of appearance (based on the fixed order of clauses, and then the fixed order of literals).
+    \item Let $k$ be the number of terms queried along $\pi$. Then $C'_1,\dots,C'_k$ are the conjuncts (ANDs, or terms) in $f$ from which the variables are queried along $\pi$, in order. We take the \emph{original} terms, before applying the restriction. Note that $C'_i=C_j$ for some $j$ not necessarily equal to $i$ (this is because we skip the terms that become zero along the path).
+    \item $\beta_1,\dots,\beta_k$ are the tuples of variables that we queried in each term $C'_1,\dots,C'_k$ along $\pi$, in order of appearance. Note that $\pi$ may end \emph{in the middle} of querying the variables of $C'_k$.
   
-    \item \( \pi_1, \dots, \pi_k \) : assignments to \( \beta_i \) according to the sub-assignments of $\pi$, denoted \( \pi_i \), for $i\in[k]$ (i.e.,  $ \pi=\pi_1 \dots \pi_k $).
+    \item $\pi_1,\dots,\pi_k$ are the assignments to $\beta_1,\dots,\beta_k$ according to the path $\pi$, i.e., $\pi=\pi_1\dots\pi_k$.
 Recall that we identify paths with the assignments they determine.
 
-    \item \( \sigma_1, \dots, \sigma_k \) : unique assignments to \( \beta_i \) that \emph{satisfy}  \( C_i |_{\rho, \pi_1, \dots, \pi_{i-1}} \), for each $i\in[k]$.
+    \item $\sigma_1,\dots,\sigma_k$ are the unique assignments to the variables in $\beta_1,\dots,\beta_k$, respectively, that make the corresponding \emph{literals} in $C'_1,\dots,C'_k$ true. Put $\sigma=\sigma_1\dots\sigma_k$. In the last term some literals may still be unassigned.
 \end{itemize}
 
 \begin{tcolorbox}[colframe=white, colback=blue!4, boxrule=0mm, sharp corners]
@@ -1099,10 +1480,10 @@ The code of $\rho$ consists of the following: the assignment $\rho\sigma$ (where
 
 \para{Helper Codes}
 \begin{itemize}
-    \item \( \beta_i \) is coded by string \( \beta_i' \), of \( |\beta_i| \) numbers, each \( \leq 2r \) (recording for each variable in \( \beta_i \): its location in \( C'_i \) (number \( \leq r \)), and whether it is the last variable in \( \beta_i \) (one bit).
+    \item $\beta_i$ is coded by a string $\beta'_i$ of $|\beta_i|$ pairs. For each variable we record its position in the original term $C'_i$ (a number $\leq r$), and whether it is the last variable in $\beta_i$ (one bit).
 We set  \( \beta' := \beta_1' \cdots \beta_k' \), noting  that the number of possible codes $\beta'$ is at most $ (2r)^s $.
-    \item The corresponding assignments \( \pi_i \) are encoded by the values $\pi'_i$ along the path $\pi_i$ in their order of appearance from top to bottom (namely, we record only the \emph{values} each variable in the assignment gets while not recording the variables assigned themselves---as we show they can be recovered).
-We thus have  \( \pi' := \pi_1' \pi_2' \cdots \pi_k' \), where the number of possible codes for \( \pi' \) is \( 2^s \). 
+    \item The corresponding assignments \( \pi_i \) are encoded by the values $\pi'_i$ along the path $\pi_i$ in their order of appearance from top to bottom (namely, we record only the \emph{values} each variable in the assignment gets while not recording the variables themselves---as we show, they can be recovered).
+We thus have  \( \pi' := \pi_1' \pi_2' \cdots \pi_k' \), where the number of possible codes for \( \pi' \) is at most \( 2^s \).
 \end{itemize}
 
 
@@ -1110,38 +1491,18 @@ We thus have  \( \pi' := \pi_1' \pi_2' \cdots \pi_k' \), where the number of pos
 \noindent
 \textbf{The Coding Map} \( \Theta \) is a function:
 \[
-\Theta: S \to \mathcal{R} \times (2r)^s \times 2^s
+\Theta: S \to \{0,1,*\}^n \times ([r]\times\{0,1\})^s \times \{0,1\}^s
 \]
 defined by:
 \[
 \Theta: \rho \mapsto (\rho\sigma, \beta', \pi')
 \]
 
-\begin{note}
-As mentioned above, given \( \rho\sigma \), we do not know a priori how to find \( \rho \) because we do not necessarily  know what is the domain of \( \rho \) and what is the domain of \( \rho\sigma \). We only know the domain of \( \rho\sigma \).
-\end{note}
 
 
 
-% 
-% 
-% \noindent\text{Coding Table}
-% \begin{center}
-% \begin{tabular}{|c|c|c|c|}
-% \hline
-% \( C_i \)'s ({\tiny Conjuncts on yellow path; these are not in the code)}) & \( \beta_i \) (Unset variables) & \( \pi_i \) (Partial \( \pi \) Assignment) & \( \sigma_i \) \\ 
-% \hline
-% \( C_1 \) & \( \beta_1 = \{x_2, x_3\} \) & \( \pi_1 = 00 \) & \( \sigma_1 = 10 \) \\
-%          & \( \beta_1' = \{\ceil{2}, \ceil{4}\} \) & & \( \Rightarrow \) satisfies \( C_1 \) \\
-% \hline
-% \( C_2 \) & \( \beta_2 = \{x_5\} \) & \( \pi_2 = 1 \) & \( \sigma_2 = 0 \) \\
-%          & \( \beta_2' = \{\ceil{1}\} \) & & \\
-% \hline
-% \( C_3 \) & \( \beta_3 = \{x_7\} \) & \( \pi_3 = 1 \) & \( \sigma_3 = 1 \) \\
-%          & \( \beta_3' = \{\ceil{2}\} \) & & \\
-% \hline
-% \end{tabular}
-% \end{center}
+
+
 
  
 \subsubsection{The coding map is one-to-one}   
@@ -1152,70 +1513,51 @@ As mentioned above, given \( \rho\sigma \), we do not know a priori how to find 
 
 \begin{proof}
 
-Recall \( C'_1, C'_2, \dots \) are the clauses we query along the left-most path of length \( >s \) in \( T(f{\rst}_{\rho}) \).
-Suppose we are given \( (\rho\sigma, \beta', \pi') \). We can recover \( \rho \) as follows:
+Suppose we are given $(\rho\sigma,\beta',\pi')$. First, we can easily recover all strings $\beta'_i$ and $\pi'_i$: the last bit of each pair in $\beta'$ tells us where to end a block, and $\pi'$ has the same block lengths.
 
-\begin{itemize}
-    \item First, we can easily recover all strings \( \beta_i' \) and \( \pi_i' \).
-    \item Now let \( C_1'' \) be the first term in \( f \) such that \( C'_1|\rho\sigma \neq 0 \).
-    \item \( C''_1 \) cannot come before \( C'_1 \), and by construction \( C'_1 \) is not falsified by \( \rho\sigma \).
-    \item So we must have \( C_1'' = C'_1 \).
-    \item From \( \beta_1' \) and \( C'_1 \) we can recover \( \beta_1 \), and from this and \( \pi_1' \) we can recover \( \pi_1 \).
-    \item \( \sigma_1 \) and \( \pi_1 \) were assignments to the same variables, so we can construct a restriction \( \rho\sigma_1[\pi_1/\sigma_1] = \rho\pi_1\sigma_2 \dots \sigma_k \).
-    \item Let \( C_2'' \) be the first term in \( f \) such that \( C_2'' | \rho\pi_1\sigma_2 \dots \sigma_k \neq 0 \).
-    \item Then as above, \( {C''_2} \) must equal \( C'_2 \), and we can recover \( \beta_2 \) and \( \pi_2 \) and carry on in the same way.
+Now look for the first term in $f$ that is non-zero under $\rho\sigma$. We claim that this is precisely $C'_1$. Indeed, every term before $C'_1$ was already falsified by $\rho$. And $\sigma_1$ makes all the literals queried in $C'_1$ true. If we stopped in the middle of $C'_1$, the remaining free variables in it simply stay free. Otherwise, all its variables are now assigned, so $\sigma_2,\dots,\sigma_k$ cannot affect it.
 
-\end{itemize}
- 
-Once we have recovered all the \( \beta_i \)'s, we know exactly what changed between \( \rho \) and \( \rho\sigma \) and can recover \( \rho \).
+From $\beta'_1$ and $C'_1$ we can recover $\beta_1$, and from this and $\pi'_1$ we can recover $\pi_1$. Since $\sigma_1$ and $\pi_1$ are assignments to the same variables, we can replace $\sigma_1$ by $\pi_1$, getting
+\[
+ \rho\pi_1\sigma_2\dots\sigma_k.
+\]
+And now we can do precisely the same thing again! Namely, at step $i$ we have
+\[
+ \rho\pi_1\dots\pi_{i-1}\sigma_i\dots\sigma_k.
+\]
+The first non-zero term is $C'_i$, by the same argument with $\rho\pi_1\dots\pi_{i-1}$ in place of $\rho$. So we recover $\beta_i$ and $\pi_i$ and carry on in the same way.
+
+Once we have recovered all the $\beta_i$'s, we know exactly what changed between $\rho$ and $\rho\sigma$ and can recover $\rho$ by putting back the stars.
 \end{proof} 
 
 \begin{note}
 \( \rho\sigma \) is not necessarily a bad restriction.
 \end{note}
-\begin{note}[defining $\sigma$ to be consistent with the conjuncts in f]
-\noindent
-The point is that we want to avoid a situation in which \( C_i | \rho \not\equiv 0 \) but \( C_i | \rho\sigma \equiv 0 \). If this happens, then we can't know what was the clause queried by \( \pi_i \); it might have been \( C_i \), but because we ask for the first term in \( F \) such that \( C_i' | \rho\sigma \neq 0 \), we don't get to \( C_i \).
+\begin{note}[Why do we need $\sigma$?]
+Why not simply encode $\rho$ by $\rho\pi$ and the helper code? Because $\pi_1$ may falsify the very term $C'_1$ we are trying to find! We need $C'_i$ to be non-zero when we come to decode the $i$th block.
 \end{note}
 
 \subsection*{Example: Decoding our running example}
 \noindent
-\( \rho \) is mapped to \( \rho{\sigma} \) with helper codes \( \beta_1', \beta_2', \beta_3', \dots \), \( \pi_1', \pi_2', \pi_3', \dots \).
-
+We want to recover $\rho$ given $\rho\sigma$ and the helper codes in \Cref{fig:example-dec-tree-encoding-bad-assignments}. We start with
 \[
-\rho{\sigma} : x_1, x_2, x_3, x_4, x_5, x_6, \dots
+ \rho\sigma=(1,1,0,1,1,*,1),\qquad \pi'=00\,|\,0\,|\,0.
 \]
-
-\[
-1 \quad 1 \quad 0 \quad 1 \quad 0 \quad * \quad 1
-\]
-
-\noindent
-We want to recover \( \rho \) given \( \rho{\sigma} \) and helper codes.
-
 \begin{itemize}
-    \item Consider the first AND clause \( C''_1 \) in \( f | \rho{\sigma} \) such that \( C_1'' | \rho{\sigma} \neq 0 \).
-    \item Since \( \sigma \) never falsifies an AND in \( f \) by \textbf{construction}, then \( C_1'' = C'_1 \) (i.e., the first AND such that \( f | \rho \neq 0 \)).
-    \item \( C''_1 \) cannot come before \( C'_1 \) (in \( f \)) because \( C_1'' | \rho{\sigma} \neq 0 \Rightarrow C_1'' | \rho \neq 0 \), since \( \rho{\sigma} \) extends \( \rho \).
-    \item Thus, we know that \( C'_1 \) was the first queried AND when we constructed \( T(f{\rst}_ {\rho\sigma}) \).
-    \item We know \( \beta'_1 = \{ 2, 4 \} \). So we can find out the variables in $\beta_1$  are \( x_2, x_3 \). Hence, we also know \( \pi_1 \).
-    \item So we can change \( \rho{\sigma} \): instead of \( \sigma \), assigning \( x_2, x_3 \) assign \( \pi_1 \) to \( x_2, x_3 \). In symbols, we get:
+    \item The first non-zero term is $C_1$. From $\beta'_1=((2,0),(4,1))$ we get the variables in positions 2 and 4 of $C_1$, namely $x_2,x_3$. So we assign them $00$ according to $\pi'_1$, getting
     \[
-    \rho{\sigma} [\sigma \to \pi_1].
+      \rho\pi_1\sigma_2\sigma_3=(1,0,0,1,1,*,1).
     \]
-    \item Now, we do the same decoding procedure with \( T(f | \rho{\sigma} [\sigma \to \pi_1]) \), which is precisely the decision tree rooted at the third layer of the tree, left-most node (rooted at $x_5$).
-    \item Following this process until the end, we know what is:
-    \[
-    \rho{\sigma} [\sigma_1 \to \pi_1, \dots, \sigma_k \to \pi_k].
-    \]
-    Since we know all \( \pi_1, \dots, \pi_k \), we now know what was \( \rho \): We take \( \rho{\sigma} \) and assign stars to all variables queried on the path \( \pi \).
+    \item Notice that $C_2$ was zero under $\rho\sigma$ (because of $\bar{x}_2$). But \emph{now} it is the first non-zero term! From $\beta'_2=(1,1)$ we get $x_5$, and we change its value to 0 according to $\pi'_2$.
+    \item The first non-zero term is now $C_3$. From $\beta'_3=(3,1)$ we get $x_7$, and again we change its value to 0.
 \end{itemize}
+We now know all the variables queried on the path $\pi$, namely $x_2,x_3,x_5,x_7$. Putting back the stars we get $\rho=(1,*,*,1,*,*,*)$.
 
 \subsubsection{Wrapping up  the Proof of the Switching Lemma}
 
 
 Let \( \Theta_1: \rho \mapsto \rho{\sigma} \) be the projection of \( \Theta: \rho \mapsto (\rho\sigma, \beta', \pi') \) to the first coordinate \(\rho{\sigma}\).
-   When we \emph{fix} the helper codes, \(\beta', \pi'\), the mapping \( \Theta_1 \) \emph{is one-to-one}.
+Let $S_{\beta',\pi'}$ be the set of bad restrictions with helper codes $\beta',\pi'$. When we \emph{fix} the helper codes, the mapping $\Theta_1$ \emph{is one-to-one} on $S_{\beta',\pi'}$.
 This is because, otherwise two distinct restrictions $\rho\neq\rho'$ would map to the same $\rho\sigma$ with the same helper codes, contradicting \Cref{lem:SL-coding-map-1-1}.
 % 
 % 
@@ -1234,40 +1576,20 @@ This is because, otherwise two distinct restrictions $\rho\neq\rho'$ would map t
 % 
 % \medskip 
 
-We want to bound from above the probability that a \textit{random} restriction in \( S_{\beta', \pi'} \) is chosen.
-Namely, upper bound
-\[
-\Pr_{\mathcal{R}} [\rho \in S_{\beta', \pi'}].
-\]
-
-By definition
-\[
-\Pr_{\mathcal{R}} [\rho \in S_{\beta', \pi'}] = \sum_{\rho \in S_{\beta', \pi'}} \Pr_{\mathcal{R}} [\rho] = \sum_{\rho \in S_{\beta', \pi'}} \left( \frac{2p}{1-p} \right)^s \Pr_{\mathcal{R}} [\Theta_1(\rho)],
-\]
-%namely, the probability (in \( \mathcal{R} \)) of choosing the restriction \( \Theta_1(\rho) \), which is \( \rho{\sigma} \) for some \( \sigma \) of size \( s \) with helper codes \( \beta_1', \pi_1' \).
-%
-where the right equality follows  because  \( \rho\sigma \) sets exactly \( s \) variables that were unset in \( \rho \), meaning that (for every restriction $\rho\in S$):
-\[
-\Pr_{\mathcal{R}} [\rho ] = p^{s} \cdot \left( \frac{2}{1-p} \right)^s \cdot \Pr_{\mathcal{R}} [\rho\sigma]
-\]
-
-By factoring out \( \left( \frac{2p}{1 - p} \right)^s \) we get:
-
-\[
-\Pr \left[ \rho \in S_{\beta^{'},\pi^{'}} \right] = \left( \frac{2p}{1 - p} \right)^s \cdot \sum_{\rho \in S_{\beta^{'},\pi^{'}}} \Pr_R [\Theta(\rho)].
-\]
-But \( \sum_{\rho \in S_{\beta^{'},\pi^{'}}} \Pr_R [\Theta(\rho)] \) is a probability of an \emph{event}, namely it is \( \leq 1 \), because when fixing $\beta',\pi'$ the mapping $\Theta$ is one-to-one as mentioned above\footnote{Namely,  for \( \rho \in S_{\beta^{'},\pi^{'}} \), we never \emph{repeat the same restriction}, that is, if \( \rho \neq \rho' \in S_{\beta^{'},\pi^{'}} \), then \( \Theta(\rho) \neq \Theta(\rho') \); as was discussed above; otherwise we may have counted more than once the same restriction in \( \sum_{\rho \in S_{\beta^{'},\pi^{'}}} \Pr_R [\Theta(\rho)] \).}.
-Thus,
-
-\[
-\Pr \left[ \rho \in S_{\beta^{'},\pi^{'}} \right] \leq \left( \frac{2p}{1 - p} \right)^s.
-\]
-
+Since $\rho\sigma$ sets exactly $s$ variables that were unset in $\rho$, by \Cref{eq:sl-mass} we get
+\begin{align*}
+ \Pr_{\mathcal R}[S_{\beta',\pi'}]
+ &=\sum_{\rho\in S_{\beta',\pi'}}\Pr_{\mathcal R}[\rho]\\
+ &=\left(\frac{2p}{1-p}\right)^s
+   \sum_{\rho\in S_{\beta',\pi'}}\Pr_{\mathcal R}[\Theta_1(\rho)]
+ \ \leq\ \left(\frac{2p}{1-p}\right)^s.
+\end{align*}
+Indeed, the last sum is the probability of an \emph{event}: we never count the same restriction twice.
 Finally, \( S \) is the union of the sets \( S_{\beta^{'},\pi^{'}} \) over all possible strings \( \beta^{'},\pi^{'} \):
 
 \[
-\Pr \left[ \rho \in S \right] \leq (2r)^s \cdot 2^s \cdot \left( \frac{2p}{1 - p} \right)^s
-= \left( \frac{8 p r}{1 - p} \right)^s \leq (9 p r)^s, \quad \text{for } p < \frac{1}{9}.
+\Pr_{\mathcal R}[S] \leq (2r)^s \cdot 2^s \cdot \left( \frac{2p}{1 - p} \right)^s
+= \left( \frac{8 p r}{1 - p} \right)^s \leq (9 p r)^s, \qquad p \leq \frac{1}{9}.
 \]
 This concludes the proof of the switching lemma. 
 
